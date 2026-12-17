@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { budgetSummary, decisionBlocker, isLate, nextDates, objectiveDone, submitBlocker } from "@/lib/rules";
+import { buildSeed } from "@/lib/seed";
+import type { Mission, Profile } from "@/lib/types";
+
+const db = buildSeed();
+const who = (id: string) => db.profiles.find((p) => p.id === id) as Profile;
+const mission = (patch: Partial<Mission>): Mission => ({ ...(db.missions[0] as Mission), ...patch });
+
+describe("validation obligatoire du travail", () => {
+  const pending = mission({ assignee_id: "imane", submitted_by: "imane", status: "en_attente" });
+  it("un collaborateur ne peut pas valider", () => {
+    expect(decisionBlocker(pending, who("albane"), "valider", "")).not.toBeNull();
+  });
+  it("Nasser ou Clothilde peut valider, une seule validation suffit", () => {
+    expect(decisionBlocker(pending, who("nasser"), "valider", "")).toBeNull();
+    expect(decisionBlocker(pending, who("clothilde"), "valider", "")).toBeNull();
+  });
+  it("empêche la double validation", () => {
+    expect(decisionBlocker({ ...pending, status: "validee" }, who("clothilde"), "valider", "")).not.toBeNull();
+  });
+  it("personne ne valide sa propre mission : l'autre administrateur valide", () => {
+    const own = mission({ assignee_id: "nasser", submitted_by: "nasser", status: "en_attente" });
+    expect(decisionBlocker(own, who("nasser"), "valider", "")).not.toBeNull();
+    expect(decisionBlocker(own, who("clothilde"), "valider", "")).toBeNull();
+  });
+  it("le motif est obligatoire pour refuser ou demander une correction", () => {
+    expect(decisionBlocker(pending, who("nasser"), "refuser", " ")).not.toBeNull();
+    expect(decisionBlocker(pending, who("nasser"), "corriger", "")).not.toBeNull();
+    expect(decisionBlocker(pending, who("nasser"), "refuser", "Incomplet")).toBeNull();
+  });
+  it("le compte rendu est obligatoire pour soumettre", () => {
+    const m = mission({ assignee_id: "imane", status: "en_cours" });
+    expect(submitBlocker(m, who("imane"), "  ")).not.toBeNull();
+    expect(submitBlocker(m, who("imane"), "Fait")).toBeNull();
+    expect(submitBlocker(m, who("albane"), "Fait")).not.toBeNull();
+  });
+});
+
+describe("retards", () => {
+  it("signale le retard sans changer le statut", () => {
+    const m = mission({ status: "en_cours", due_date: "2026-01-10" });
+    expect(isLate(m, "2026-01-11")).toBe(true);
+    expect(m.status).toBe("en_cours");
+    expect(isLate(m, "2026-01-10")).toBe(false);
+    expect(isLate({ ...m, status: "validee" }, "2026-01-11")).toBe(false);
+  });
+});
+
+describe("objectifs", () => {
+  const o = { id: "o", label: "", metric: "missions" as const, period: "mois" as const, owner_id: "imane", target: 5, manual_done: 99, start_date: "2026-03-15" };
+  const base = { prospects: [], contents: [] };
+  it("ne compte les missions qu'après validation", () => {
+    const missions = [
+      mission({ id: "a", assignee_id: "imane", status: "validee", decided_at: "2026-03-02T10:00:00.000Z" }),
+      mission({ id: "b", assignee_id: "imane", status: "en_attente", decided_at: null }),
+      mission({ id: "c", assignee_id: "imane", status: "validee", decided_at: "2026-04-01T10:00:00.000Z" }),
+      mission({ id: "d", assignee_id: "albane", status: "validee", decided_at: "2026-03-02T10:00:00.000Z" }),
+    ];
+    expect(objectiveDone(o, { ...base, missions })).toBe(1);
+  });
+  it("distingue le chiffre d'affaires facturé de l'encaissé", () => {
+    const prospects = [{ ...(db.prospects[0] as (typeof db.prospects)[number]), owner_id: "imane", status: "converti" as const, converted_at: "2026-03-05", invoiced: 1800, cashed: 900 }];
+    expect(objectiveDone({ ...o, metric: "ca_facture" }, { missions: [], contents: [], prospects })).toBe(1800);
+    expect(objectiveDone({ ...o, metric: "ca_encaisse" }, { missions: [], contents: [], prospects })).toBe(900);
+  });
+});
+
+describe("budget matériel", () => {
+  it("ne compte pas deux fois une demande validée déjà commandée", () => {
+    const request = { ...(db.material_requests[1] as (typeof db.material_requests)[number]), created_at: "2026-03-02T09:00:00.000Z" };
+    const order = { ...(db.orders[0] as (typeof db.orders)[number]), request_id: request.id, order_date: "2026-03-03" };
+    const settings = [{ id: "main", budget_monthly: 1000, reminder_hours: 24, due_soon_days: 2 }];
+    const withOrder = budgetSummary({ material_requests: [request], orders: [order], settings }, "2026-03");
+    expect(withOrder.engaged).toBe(192);
+    expect(withOrder.remaining).toBe(808);
+    const without = budgetSummary({ material_requests: [request], orders: [], settings }, "2026-03");
+    expect(without.engaged).toBe(192);
+  });
+});
+
+describe("missions récurrentes", () => {
+  it("calcule la prochaine occurrence", () => {
+    const m = { start_date: "2026-03-02", due_date: "2026-03-03", recurrence_days: 3 };
+    expect(nextDates({ ...m, recurrence: "aucune" })).toBeNull();
+    expect(nextDates({ ...m, recurrence: "quotidienne" })?.due_date).toBe("2026-03-04");
+    expect(nextDates({ ...m, recurrence: "hebdomadaire" })?.due_date).toBe("2026-03-10");
+    expect(nextDates({ ...m, recurrence: "mensuelle" })?.due_date).toBe("2026-04-03");
+    expect(nextDates({ ...m, recurrence: "personnalisee" })?.due_date).toBe("2026-03-06");
+  });
+});

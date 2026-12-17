@@ -10,33 +10,256 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AuthenticatedCommandesRouteImport } from './routes/_authenticated/commandes'
+import { Route as AuthenticatedCommercialRouteImport } from './routes/_authenticated/commercial'
+import { Route as AuthenticatedCommunicationRouteImport } from './routes/_authenticated/communication'
+import { Route as AuthenticatedComptesRendusRouteImport } from './routes/_authenticated/comptes-rendus'
+import { Route as AuthenticatedCoworkingRouteImport } from './routes/_authenticated/coworking'
+import { Route as AuthenticatedFormationsRouteImport } from './routes/_authenticated/formations'
+import { Route as AuthenticatedMaterielRouteImport } from './routes/_authenticated/materiel'
+import { Route as AuthenticatedMissionsRouteImport } from './routes/_authenticated/missions'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedObjectifsRouteImport } from './routes/_authenticated/objectifs'
+import { Route as AuthenticatedParametresRouteImport } from './routes/_authenticated/parametres'
+import { Route as AuthenticatedPlanningRouteImport } from './routes/_authenticated/planning'
+import { Route as AuthenticatedStatistiquesRouteImport } from './routes/_authenticated/statistiques'
+import { Route as AuthenticatedTableauDeBordRouteImport } from './routes/_authenticated/tableau-de-bord'
+import { Route as AuthenticatedValidationsRouteImport } from './routes/_authenticated/validations'
+import { Route as AuthenticatedEquipeIndexRouteImport } from './routes/_authenticated/equipe/index'
+import { Route as AuthenticatedEquipeIdRouteImport } from './routes/_authenticated/equipe/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedCommandesRoute = AuthenticatedCommandesRouteImport.update({
+  id: '/commandes',
+  path: '/commandes',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedCommercialRoute = AuthenticatedCommercialRouteImport.update({
+  id: '/commercial',
+  path: '/commercial',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedCommunicationRoute =
+  AuthenticatedCommunicationRouteImport.update({
+    id: '/communication',
+    path: '/communication',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedComptesRendusRoute =
+  AuthenticatedComptesRendusRouteImport.update({
+    id: '/comptes-rendus',
+    path: '/comptes-rendus',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedCoworkingRoute = AuthenticatedCoworkingRouteImport.update({
+  id: '/coworking',
+  path: '/coworking',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedFormationsRoute = AuthenticatedFormationsRouteImport.update({
+  id: '/formations',
+  path: '/formations',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedMaterielRoute = AuthenticatedMaterielRouteImport.update({
+  id: '/materiel',
+  path: '/materiel',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedMissionsRoute = AuthenticatedMissionsRouteImport.update({
+  id: '/missions',
+  path: '/missions',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedObjectifsRoute = AuthenticatedObjectifsRouteImport.update({
+  id: '/objectifs',
+  path: '/objectifs',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedParametresRoute = AuthenticatedParametresRouteImport.update({
+  id: '/parametres',
+  path: '/parametres',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedPlanningRoute = AuthenticatedPlanningRouteImport.update({
+  id: '/planning',
+  path: '/planning',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedStatistiquesRoute =
+  AuthenticatedStatistiquesRouteImport.update({
+    id: '/statistiques',
+    path: '/statistiques',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedTableauDeBordRoute =
+  AuthenticatedTableauDeBordRouteImport.update({
+    id: '/tableau-de-bord',
+    path: '/tableau-de-bord',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedValidationsRoute =
+  AuthenticatedValidationsRouteImport.update({
+    id: '/validations',
+    path: '/validations',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedEquipeIndexRoute =
+  AuthenticatedEquipeIndexRouteImport.update({
+    id: '/equipe/',
+    path: '/equipe/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedEquipeIdRoute = AuthenticatedEquipeIdRouteImport.update({
+  id: '/equipe/$id',
+  path: '/equipe/$id',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/commandes': typeof AuthenticatedCommandesRoute
+  '/commercial': typeof AuthenticatedCommercialRoute
+  '/communication': typeof AuthenticatedCommunicationRoute
+  '/comptes-rendus': typeof AuthenticatedComptesRendusRoute
+  '/coworking': typeof AuthenticatedCoworkingRoute
+  '/formations': typeof AuthenticatedFormationsRoute
+  '/materiel': typeof AuthenticatedMaterielRoute
+  '/missions': typeof AuthenticatedMissionsRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
+  '/objectifs': typeof AuthenticatedObjectifsRoute
+  '/parametres': typeof AuthenticatedParametresRoute
+  '/planning': typeof AuthenticatedPlanningRoute
+  '/statistiques': typeof AuthenticatedStatistiquesRoute
+  '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
+  '/validations': typeof AuthenticatedValidationsRoute
+  '/equipe/$id': typeof AuthenticatedEquipeIdRoute
+  '/equipe/': typeof AuthenticatedEquipeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/commandes': typeof AuthenticatedCommandesRoute
+  '/commercial': typeof AuthenticatedCommercialRoute
+  '/communication': typeof AuthenticatedCommunicationRoute
+  '/comptes-rendus': typeof AuthenticatedComptesRendusRoute
+  '/coworking': typeof AuthenticatedCoworkingRoute
+  '/formations': typeof AuthenticatedFormationsRoute
+  '/materiel': typeof AuthenticatedMaterielRoute
+  '/missions': typeof AuthenticatedMissionsRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
+  '/objectifs': typeof AuthenticatedObjectifsRoute
+  '/parametres': typeof AuthenticatedParametresRoute
+  '/planning': typeof AuthenticatedPlanningRoute
+  '/statistiques': typeof AuthenticatedStatistiquesRoute
+  '/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
+  '/validations': typeof AuthenticatedValidationsRoute
+  '/equipe/$id': typeof AuthenticatedEquipeIdRoute
+  '/equipe': typeof AuthenticatedEquipeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/_authenticated/commandes': typeof AuthenticatedCommandesRoute
+  '/_authenticated/commercial': typeof AuthenticatedCommercialRoute
+  '/_authenticated/communication': typeof AuthenticatedCommunicationRoute
+  '/_authenticated/comptes-rendus': typeof AuthenticatedComptesRendusRoute
+  '/_authenticated/coworking': typeof AuthenticatedCoworkingRoute
+  '/_authenticated/formations': typeof AuthenticatedFormationsRoute
+  '/_authenticated/materiel': typeof AuthenticatedMaterielRoute
+  '/_authenticated/missions': typeof AuthenticatedMissionsRoute
+  '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
+  '/_authenticated/objectifs': typeof AuthenticatedObjectifsRoute
+  '/_authenticated/parametres': typeof AuthenticatedParametresRoute
+  '/_authenticated/planning': typeof AuthenticatedPlanningRoute
+  '/_authenticated/statistiques': typeof AuthenticatedStatistiquesRoute
+  '/_authenticated/tableau-de-bord': typeof AuthenticatedTableauDeBordRoute
+  '/_authenticated/validations': typeof AuthenticatedValidationsRoute
+  '/_authenticated/equipe/$id': typeof AuthenticatedEquipeIdRoute
+  '/_authenticated/equipe/': typeof AuthenticatedEquipeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/commandes'
+    | '/commercial'
+    | '/communication'
+    | '/comptes-rendus'
+    | '/coworking'
+    | '/formations'
+    | '/materiel'
+    | '/missions'
+    | '/notifications'
+    | '/objectifs'
+    | '/parametres'
+    | '/planning'
+    | '/statistiques'
+    | '/tableau-de-bord'
+    | '/validations'
+    | '/equipe/$id'
+    | '/equipe/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/commandes'
+    | '/commercial'
+    | '/communication'
+    | '/comptes-rendus'
+    | '/coworking'
+    | '/formations'
+    | '/materiel'
+    | '/missions'
+    | '/notifications'
+    | '/objectifs'
+    | '/parametres'
+    | '/planning'
+    | '/statistiques'
+    | '/tableau-de-bord'
+    | '/validations'
+    | '/equipe/$id'
+    | '/equipe'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/_authenticated/commandes'
+    | '/_authenticated/commercial'
+    | '/_authenticated/communication'
+    | '/_authenticated/comptes-rendus'
+    | '/_authenticated/coworking'
+    | '/_authenticated/formations'
+    | '/_authenticated/materiel'
+    | '/_authenticated/missions'
+    | '/_authenticated/notifications'
+    | '/_authenticated/objectifs'
+    | '/_authenticated/parametres'
+    | '/_authenticated/planning'
+    | '/_authenticated/statistiques'
+    | '/_authenticated/tableau-de-bord'
+    | '/_authenticated/validations'
+    | '/_authenticated/equipe/$id'
+    | '/_authenticated/equipe/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +271,182 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/commandes': {
+      id: '/_authenticated/commandes'
+      path: '/commandes'
+      fullPath: '/commandes'
+      preLoaderRoute: typeof AuthenticatedCommandesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/commercial': {
+      id: '/_authenticated/commercial'
+      path: '/commercial'
+      fullPath: '/commercial'
+      preLoaderRoute: typeof AuthenticatedCommercialRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/communication': {
+      id: '/_authenticated/communication'
+      path: '/communication'
+      fullPath: '/communication'
+      preLoaderRoute: typeof AuthenticatedCommunicationRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/comptes-rendus': {
+      id: '/_authenticated/comptes-rendus'
+      path: '/comptes-rendus'
+      fullPath: '/comptes-rendus'
+      preLoaderRoute: typeof AuthenticatedComptesRendusRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/coworking': {
+      id: '/_authenticated/coworking'
+      path: '/coworking'
+      fullPath: '/coworking'
+      preLoaderRoute: typeof AuthenticatedCoworkingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/formations': {
+      id: '/_authenticated/formations'
+      path: '/formations'
+      fullPath: '/formations'
+      preLoaderRoute: typeof AuthenticatedFormationsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/materiel': {
+      id: '/_authenticated/materiel'
+      path: '/materiel'
+      fullPath: '/materiel'
+      preLoaderRoute: typeof AuthenticatedMaterielRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/missions': {
+      id: '/_authenticated/missions'
+      path: '/missions'
+      fullPath: '/missions'
+      preLoaderRoute: typeof AuthenticatedMissionsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/objectifs': {
+      id: '/_authenticated/objectifs'
+      path: '/objectifs'
+      fullPath: '/objectifs'
+      preLoaderRoute: typeof AuthenticatedObjectifsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/parametres': {
+      id: '/_authenticated/parametres'
+      path: '/parametres'
+      fullPath: '/parametres'
+      preLoaderRoute: typeof AuthenticatedParametresRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/planning': {
+      id: '/_authenticated/planning'
+      path: '/planning'
+      fullPath: '/planning'
+      preLoaderRoute: typeof AuthenticatedPlanningRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/statistiques': {
+      id: '/_authenticated/statistiques'
+      path: '/statistiques'
+      fullPath: '/statistiques'
+      preLoaderRoute: typeof AuthenticatedStatistiquesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/tableau-de-bord': {
+      id: '/_authenticated/tableau-de-bord'
+      path: '/tableau-de-bord'
+      fullPath: '/tableau-de-bord'
+      preLoaderRoute: typeof AuthenticatedTableauDeBordRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/validations': {
+      id: '/_authenticated/validations'
+      path: '/validations'
+      fullPath: '/validations'
+      preLoaderRoute: typeof AuthenticatedValidationsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/equipe/': {
+      id: '/_authenticated/equipe/'
+      path: '/equipe'
+      fullPath: '/equipe/'
+      preLoaderRoute: typeof AuthenticatedEquipeIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/equipe/$id': {
+      id: '/_authenticated/equipe/$id'
+      path: '/equipe/$id'
+      fullPath: '/equipe/$id'
+      preLoaderRoute: typeof AuthenticatedEquipeIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedCommandesRoute: typeof AuthenticatedCommandesRoute
+  AuthenticatedCommercialRoute: typeof AuthenticatedCommercialRoute
+  AuthenticatedCommunicationRoute: typeof AuthenticatedCommunicationRoute
+  AuthenticatedComptesRendusRoute: typeof AuthenticatedComptesRendusRoute
+  AuthenticatedCoworkingRoute: typeof AuthenticatedCoworkingRoute
+  AuthenticatedFormationsRoute: typeof AuthenticatedFormationsRoute
+  AuthenticatedMaterielRoute: typeof AuthenticatedMaterielRoute
+  AuthenticatedMissionsRoute: typeof AuthenticatedMissionsRoute
+  AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
+  AuthenticatedObjectifsRoute: typeof AuthenticatedObjectifsRoute
+  AuthenticatedParametresRoute: typeof AuthenticatedParametresRoute
+  AuthenticatedPlanningRoute: typeof AuthenticatedPlanningRoute
+  AuthenticatedStatistiquesRoute: typeof AuthenticatedStatistiquesRoute
+  AuthenticatedTableauDeBordRoute: typeof AuthenticatedTableauDeBordRoute
+  AuthenticatedValidationsRoute: typeof AuthenticatedValidationsRoute
+  AuthenticatedEquipeIdRoute: typeof AuthenticatedEquipeIdRoute
+  AuthenticatedEquipeIndexRoute: typeof AuthenticatedEquipeIndexRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedCommandesRoute: AuthenticatedCommandesRoute,
+  AuthenticatedCommercialRoute: AuthenticatedCommercialRoute,
+  AuthenticatedCommunicationRoute: AuthenticatedCommunicationRoute,
+  AuthenticatedComptesRendusRoute: AuthenticatedComptesRendusRoute,
+  AuthenticatedCoworkingRoute: AuthenticatedCoworkingRoute,
+  AuthenticatedFormationsRoute: AuthenticatedFormationsRoute,
+  AuthenticatedMaterielRoute: AuthenticatedMaterielRoute,
+  AuthenticatedMissionsRoute: AuthenticatedMissionsRoute,
+  AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
+  AuthenticatedObjectifsRoute: AuthenticatedObjectifsRoute,
+  AuthenticatedParametresRoute: AuthenticatedParametresRoute,
+  AuthenticatedPlanningRoute: AuthenticatedPlanningRoute,
+  AuthenticatedStatistiquesRoute: AuthenticatedStatistiquesRoute,
+  AuthenticatedTableauDeBordRoute: AuthenticatedTableauDeBordRoute,
+  AuthenticatedValidationsRoute: AuthenticatedValidationsRoute,
+  AuthenticatedEquipeIdRoute: AuthenticatedEquipeIdRoute,
+  AuthenticatedEquipeIndexRoute: AuthenticatedEquipeIndexRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
