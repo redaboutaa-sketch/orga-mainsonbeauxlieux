@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { Empty, PageHeader, Panel, Select, Stat } from "@/components/common";
 import { pageHead, searchOf } from "@/lib/head";
 import { euro, fmtDate, hours, objectiveDone, orderRealHT, pct, periodRange, todayStr } from "@/lib/rules";
+import { ExportButtons } from "@/components/export-buttons";
 import { useData } from "@/lib/store";
 
 export const Route = createFileRoute("/_authenticated/statistiques")({
@@ -62,6 +63,19 @@ function Stats() {
         <input type="date" aria-label="Date de référence" className="field w-auto" value={s.date ?? todayStr()} onChange={(e) => set({ date: e.target.value || undefined })} />
         <Select label="Collaborateur" value={s.qui ?? ""} onChange={(v) => set({ qui: v || undefined })} options={[{ value: "", label: "Toute la structure" }, ...db.profiles.map((p) => ({ value: p.id, label: p.first_name }))]} />
         <Select label="Pôle d'activité" value={s.pole ?? ""} onChange={(v) => set({ pole: v || undefined })} options={[{ value: "", label: "Tous les pôles" }, ...db.poles.map((p) => ({ value: p.id, label: p.name }))]} />
+        <ExportButtons
+          filename={`statistiques-${range[0]}-${range[1]}.xlsx`}
+          sheet="Statistiques"
+          rows={() => [
+            ["Indicateur", "Valeur"],
+            ["Période", `${range[0]} au ${range[1]}`],
+            ["Collaborateur", db.profiles.find((p) => p.id === s.qui)?.first_name ?? "Toute la structure"],
+            ...rows,
+            [],
+            ["Collaborateur", "Validées", "En attente", "Autres"],
+            ...chart.map((c) => [c.name, c["Validées"], c["En attente"], c.Autres]),
+          ]}
+        />
       </PageHeader>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {rows.map(([l, v]) => <Stat key={l} label={l} value={v} />)}

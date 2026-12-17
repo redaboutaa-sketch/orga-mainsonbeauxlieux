@@ -17,6 +17,7 @@ function Reports() {
   const { db, me, insert } = useData();
   const name = useName();
   const { nouveau } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const [create, setCreate] = useState(nouveau === "1");
   const today = todayStr();
   const mine = db.missions.filter((m) => m.assignee_id === me.id || m.associate_ids.includes(me.id));
@@ -53,7 +54,10 @@ function Reports() {
       )}
       <FormDialog
         open={create}
-        onOpenChange={setCreate}
+        onOpenChange={(o) => {
+          setCreate(o);
+          if (!o && nouveau) void navigate({ to: ".", search: {}, replace: true });
+        }}
         title="Compte rendu de fin de journée"
         description="Les informations déjà enregistrées sont reprises automatiquement ; complétez ou corrigez-les."
         submitLabel="Transmettre à la direction"

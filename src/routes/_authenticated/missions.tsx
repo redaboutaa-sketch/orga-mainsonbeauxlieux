@@ -53,7 +53,16 @@ function Missions() {
         )}
       </PageHeader>
       <MissionList missions={list} showOwner={who !== "moi"} empty="Aucune mission ne correspond à ces critères." />
-      {create && <MissionFormDialog open onOpenChange={setCreate} defaults={{ assignee_id: me.id }} />}
+      {create && (
+        <MissionFormDialog
+          open
+          onOpenChange={(o) => {
+            setCreate(o);
+            if (!o && nouvelle) void navigate({ to: ".", search: (p) => ({ ...p, nouvelle: undefined }), replace: true });
+          }}
+          defaults={{ assignee_id: me.id }}
+        />
+      )}
     </>
   );
 }

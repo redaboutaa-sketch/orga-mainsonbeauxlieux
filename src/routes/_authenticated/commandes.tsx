@@ -4,6 +4,7 @@ import { AlertTriangle, Plus } from "lucide-react";
 import { Bar, DataTable, Empty, FormDialog, PageHeader, Panel, Pill, Stat } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ExportButtons } from "@/components/export-buttons";
 import { useActions } from "@/lib/actions";
 import { pageHead, searchOf } from "@/lib/head";
 import { CATEGORIES, ORDER_STATUS } from "@/lib/labels";
@@ -148,7 +149,26 @@ function Orders() {
 
       {tab === "budget" && (
         <>
-          <label className="mb-4 flex items-center gap-2 text-sm">Mois<input type="month" className="field w-auto" value={month} onChange={(e) => navigate({ to: ".", search: (p) => ({ ...p, mois: e.target.value || undefined }), replace: true })} /></label>
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 text-sm">Mois<input type="month" className="field w-auto" value={month} onChange={(e) => navigate({ to: ".", search: (p) => ({ ...p, mois: e.target.value || undefined }), replace: true })} /></label>
+            <span className="flex flex-wrap gap-2 print:hidden">
+              <ExportButtons
+                filename={`depenses-materiel-${month}.xlsx`}
+                sheet="Dépenses"
+                rows={() => [
+                  ["Fournisseur", "Commande", "Date", "Article", "Catégorie", "Activité", "Quantité", "Reçu", "Prix unitaire HT", "Total HT", "Total TTC"],
+                  ...b.orders.flatMap((o) => o.items.map((i) => [o.supplier, o.number, o.order_date ?? "", i.label, i.category, o.activity, i.qty, i.received, i.price_ht, i.qty * i.price_ht, ttc(i.qty * i.price_ht, o.vat_rate)])),
+                  [],
+                  ["Budget mensuel prévu", b.planned],
+                  ["Demandes validées", b.validated],
+                  ["Commandes HT", b.orderedHT],
+                  ["Dépenses réelles HT", b.realHT],
+                  ["Dépenses réelles TTC", b.realTTC],
+                  ["Budget restant", b.remaining],
+                ]}
+              />
+            </span>
+          </div>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Budget mensuel prévu" value={euro(b.planned)} />
             <Stat label="Montant des demandes" value={euro(b.requested)} />

@@ -78,14 +78,14 @@ export function AppShell({ children, userSlot, banner }: { children: ReactNode; 
   const [open, setOpen] = useState(false);
   const unread = db.notifications.filter((n) => n.user_id === me.id && !n.read).length;
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto bg-sidebar p-4 lg:flex">
+    <div className="min-h-screen lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] print:block">
+      <aside className="sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto bg-sidebar p-4 lg:flex print:hidden">
         <img src={logo.url} alt="Maison Beaux Lieux" width={600} height={469} fetchPriority="high" className="mx-auto h-28 w-auto" />
         <NavList />
         <UserBox>{userSlot}</UserBox>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b bg-background/90 px-4 py-3 backdrop-blur-sm lg:px-8">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b bg-background/90 px-4 py-3 backdrop-blur-sm lg:px-8 print:hidden">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger className="rounded-xl border p-2 lg:hidden" aria-label="Ouvrir le menu">
               <Menu className="size-5" />

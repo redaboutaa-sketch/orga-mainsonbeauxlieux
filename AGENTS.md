@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- **Les règles métier sont appliquées par la base** (déclencheurs et fonctions du schéma `public`) : validation des missions, droits, notifications, historique, stocks. Le code client (`src/lib/rules.ts`, `src/lib/actions.ts`) ne fait que les annoncer plus tôt à l'utilisateur. Pourquoi : les droits doivent tenir même si le navigateur est contourné.
+- **Notifications et historique ne sont jamais écrits par le client** : seuls les déclencheurs de la base les créent. Pourquoi : traçabilité fiable.
+- **Données** : `src/lib/store.tsx` charge les tables via le client navigateur (RLS) et expose `insert/update/remove/rpc` ; les pages lisent `useData()`. Les opérations privilégiées (invitations, rôles) passent par `src/lib/team.functions.ts`.
+- **Pages protégées** sous `src/routes/_authenticated/` ; comptes créés uniquement sur invitation (inscription publique désactivée).
+- **Fonctions pures et testées** dans `src/lib/rules.ts` (tests : `src/test/rules.test.ts`, jeu fictif `src/test/fixtures.ts`). Aucune donnée fictive dans l'application.

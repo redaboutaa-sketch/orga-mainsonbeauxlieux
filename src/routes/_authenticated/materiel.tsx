@@ -111,6 +111,7 @@ function Material() {
   const act = useActions();
   const name = useName();
   const { nouvelle, article } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const [create, setCreate] = useState(nouvelle === "1");
   const [decide, setDecide] = useState<MaterialRequest | null>(null);
   const [order, setOrder] = useState<MaterialRequest | null>(null);
@@ -165,7 +166,16 @@ function Material() {
           })}
         </ul>
       )}
-      {create && <NewRequest open onOpenChange={setCreate} article={article} />}
+      {create && (
+        <NewRequest
+          open
+          onOpenChange={(o) => {
+            setCreate(o);
+            if (!o && nouvelle) void navigate({ to: ".", search: {}, replace: true });
+          }}
+          article={article}
+        />
+      )}
       {decide && <Decide request={decide} onClose={() => setDecide(null)} />}
       <FormDialog
         open={!!order}
