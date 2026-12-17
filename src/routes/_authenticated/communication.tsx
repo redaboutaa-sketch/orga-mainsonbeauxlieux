@@ -112,8 +112,6 @@ function Communication() {
           const row = { title: v("title").trim(), kind: v("kind"), channel: v("channel"), owner_id: v("owner_id") || null, publish_at: v("publish_at"), status, media_url: v("media_url"), text: v("text"), post_url: v("post_url"), validated_by };
           if (current) update("contents", current.id, row);
           else insert("contents", { ...row, created_date: todayStr() });
-          if (status === "en_attente" && current?.status !== "en_attente")
-          if (status === "valide" && current && current.status !== "valide" && current.owner_id)
           return true;
         }}
       >
