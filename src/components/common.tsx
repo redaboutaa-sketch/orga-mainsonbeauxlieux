@@ -123,7 +123,7 @@ export function Select({ value, onChange, options, label, className }: { value: 
 export interface FieldDef {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "number" | "date" | "time" | "datetime-local" | "select" | "url" | "email";
+  type?: "text" | "textarea" | "number" | "date" | "time" | "datetime-local" | "select" | "url" | "email" | "password";
   options?: { value: string; label: string }[];
   required?: boolean;
   wide?: boolean;

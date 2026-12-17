@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { budgetSummary, decisionBlocker, isLate, nextDates, objectiveDone, submitBlocker } from "@/lib/rules";
-import { buildSeed } from "@/lib/seed";
+import { buildSeed } from "./fixtures";
 import type { Mission, Profile } from "@/lib/types";
 
 const db = buildSeed();

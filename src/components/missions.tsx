@@ -257,8 +257,6 @@ export function MissionRow({ mission: m, showOwner = false, onOpen, onSubmit, on
                       onClick={() => {
                         if (window.confirm(`Annuler la mission « ${m.title} » ?`)) {
                           remove("missions", m.id);
-                          act.notify([m.assignee_id], "mission", "Mission annulée", m.title, "/missions", m.id);
-                          act.log("Annulation de mission", m.title);
                         }
                       }}
                     >

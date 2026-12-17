@@ -101,7 +101,7 @@ function Orders() {
             { h: "", c: (o) => o.status !== "annulee" && (
               <div className="flex gap-1">
                 <Button size="sm" variant="outline" onClick={() => setReceive(o)}>Réception</Button>
-                {o.status === "commandee" && <Button size="sm" variant="ghost" onClick={() => { if (window.confirm("Annuler cette commande ?")) { update("orders", o.id, { status: "annulee" }); act.log("Commande annulée", `${o.supplier} ${o.number}`); } }}>Annuler</Button>}
+                {o.status === "commandee" && <Button size="sm" variant="ghost" onClick={() => { if (window.confirm("Annuler cette commande ?")) { update("orders", o.id, { status: "annulee" });} }}>Annuler</Button>}
               </div>
             ) },
           ]}

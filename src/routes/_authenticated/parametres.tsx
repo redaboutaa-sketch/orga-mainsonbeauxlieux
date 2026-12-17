@@ -4,10 +4,10 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Empty, FormDialog, PageHeader, Panel } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { useActions } from "@/lib/actions";
 import { pageHead } from "@/lib/head";
 import { euro, fmtDateTime } from "@/lib/rules";
 import { useData, useName } from "@/lib/store";
+import { supabase } from "@/integrations/supabase/client";
 import type { Pole } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/parametres")({
@@ -17,10 +17,10 @@ export const Route = createFileRoute("/_authenticated/parametres")({
 
 function SettingsPage() {
   const { db, me, update, insert, remove } = useData();
-  const act = useActions();
   const name = useName();
   const [profile, setProfile] = useState(false);
   const [general, setGeneral] = useState(false);
+  const [password, setPassword] = useState(false);
   const [pole, setPole] = useState<Pole | "new" | null>(null);
   const current = pole && pole !== "new" ? pole : null;
   const st = db.settings[0];
@@ -32,9 +32,9 @@ function SettingsPage() {
           <dl className="grid gap-2 text-sm">
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Prénom</dt><dd>{me.first_name}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Fonction</dt><dd>{me.job_title}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Adresse e-mail</dt><dd>{me.email || "—"}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Profil</dt><dd>{me.is_admin ? "Administrateur" : "Collaborateur"}</dd></div>
           </dl>
+          <Button size="sm" variant="outline" className="mt-4" onClick={() => setPassword(true)}>Changer mon mot de passe</Button>
         </Panel>
         {me.is_admin && st && (
           <Panel title="Budget et rappels" action={<Button size="sm" variant="outline" onClick={() => setGeneral(true)}><Pencil /> Modifier</Button>}>
@@ -89,6 +89,26 @@ function SettingsPage() {
         }}
       />
       <FormDialog
+        open={password}
+        onOpenChange={setPassword}
+        title="Changer mon mot de passe"
+        fields={[
+          { name: "current", label: "Mot de passe actuel", type: "password", required: true, wide: true },
+          { name: "next", label: "Nouveau mot de passe (8 caractères minimum)", type: "password", required: true, wide: true },
+        ]}
+        onSubmit={(v) => {
+          if (v("next").length < 8) {
+            toast.error("Le nouveau mot de passe doit contenir au moins 8 caractères.");
+            return false;
+          }
+          void supabase.auth.updateUser({ password: v("next"), current_password: v("current") }).then(({ error }) => {
+            if (error) toast.error("Le mot de passe n'a pas été changé. Vérifiez le mot de passe actuel ou choisissez-en un moins courant.");
+            else toast.success("Mot de passe modifié");
+          });
+          return true;
+        }}
+      />
+      <FormDialog
         open={general}
         onOpenChange={setGeneral}
         title="Budget et rappels"
@@ -101,7 +121,6 @@ function SettingsPage() {
         onSubmit={(v) => {
           if (!st) return;
           update("settings", st.id, { budget_monthly: Number(v("budget")) || 0, reminder_hours: Math.max(1, Number(v("hours")) || 24), due_soon_days: Math.max(0, Number(v("days")) || 0) });
-          act.log("Paramètres modifiés", "Budget et rappels");
         }}
       />
       <FormDialog

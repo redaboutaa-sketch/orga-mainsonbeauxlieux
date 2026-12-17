@@ -1,9 +1,9 @@
 import { addDays, startOfWeek } from "date-fns";
-import { DEFAULT_POLES, EDITORIAL } from "./labels";
-import { iso } from "./rules";
-import type { Db, Mission, Profile } from "./types";
+import { DEFAULT_POLES, EDITORIAL } from "@/lib/labels";
+import { iso } from "@/lib/rules";
+import type { Db, Mission, Profile } from "@/lib/types";
 
-/** Données d'exemple affichées tant que les comptes réels ne sont pas créés. */
+/** Jeu de données fictif, réservé aux tests automatiques. */
 export function buildSeed(): Db {
   const now = new Date();
   const d = (n: number) => iso(addDays(now, n));
@@ -50,6 +50,7 @@ export function buildSeed(): Db {
     recurrence: "aucune",
     recurrence_days: null,
     status,
+    block_reason: null,
     report: null,
     time_spent_minutes: null,
     links: null,

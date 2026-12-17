@@ -5,7 +5,6 @@ import { CalendarPlus, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog, PageHeader, Pill } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { useActions } from "@/lib/actions";
 import { pageHead, searchOf } from "@/lib/head";
 import { CONTENT_STATUS, DAYS, EDITORIAL, STORY_TIMES } from "@/lib/labels";
 import { fmtDate, iso, todayStr } from "@/lib/rules";
@@ -21,7 +20,6 @@ export const Route = createFileRoute("/_authenticated/communication")({
 
 function Communication() {
   const { db, me, insert, update, remove } = useData();
-  const act = useActions();
   const name = useName();
   const { date } = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -115,9 +113,7 @@ function Communication() {
           if (current) update("contents", current.id, row);
           else insert("contents", { ...row, created_date: todayStr() });
           if (status === "en_attente" && current?.status !== "en_attente")
-            act.notify(db.profiles.filter((p) => p.is_admin).map((p) => p.id), "contenu", `Contenu à valider (${me.first_name})`, row.title, "/communication", current?.id ?? null);
           if (status === "valide" && current && current.status !== "valide" && current.owner_id)
-            act.notify([current.owner_id], "validation", "Contenu validé", row.title, "/communication", current.id);
           return true;
         }}
       >

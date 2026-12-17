@@ -3,7 +3,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Pencil, UserPlus } from "lucide-react";
 import { Avatar, FormDialog, PageHeader, Pill } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { useActions } from "@/lib/actions";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { inviteMember, setMemberRole } from "@/lib/team.functions";
 import { pageHead } from "@/lib/head";
 import { DAYS } from "@/lib/labels";
 import { useData } from "@/lib/store";
@@ -25,8 +27,9 @@ export const profileValues = (p: Profile) => ({ first_name: p.first_name, job_ti
 export const parseDays = (s: string) => [...new Set(s.split(/[,\s;]+/).map(Number).filter((n) => n >= 1 && n <= 7))].sort();
 
 function Team() {
-  const { db, me, update, insert, demo } = useData();
-  const act = useActions();
+  const { db, me, update, reload } = useData();
+  const invite = useServerFn(inviteMember);
+  const setRole = useServerFn(setMemberRole);
   const [edit, setEdit] = useState<Profile | null>(null);
   const [add, setAdd] = useState(false);
   if (!me.is_admin) return <p className="text-sm text-muted-foreground">Cette page est réservée aux administrateurs.</p>;
@@ -53,7 +56,6 @@ function Team() {
             <p className="mt-3 text-xs text-muted-foreground">
               {p.schedule || "Horaires à définir"} · {p.weekly_hours} h par semaine · {p.work_days.map((d) => DAYS[d - 1]?.slice(0, 3)).join(", ")}
             </p>
-            {p.email && <p className="mt-1 truncate text-xs text-muted-foreground">{p.email}</p>}
             {p.id !== me.id && (
               <Button
                 size="sm"
@@ -61,10 +63,28 @@ function Team() {
                 className="mt-3"
                 onClick={() => {
                   update("profiles", p.id, { active: !p.active });
-                  act.log(p.active ? "Compte désactivé" : "Compte réactivé", p.first_name);
                 }}
               >
                 {p.active ? "Désactiver le compte" : "Réactiver le compte"}
+              </Button>
+            )}
+            {p.id !== me.id && (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="mt-3"
+                onClick={() => {
+                  if (!window.confirm(p.is_admin ? `Retirer les droits d'administration de ${p.first_name} ?` : `Donner les droits d'administration à ${p.first_name} ?`)) return;
+                  void setRole({ data: { user_id: p.id, admin: !p.is_admin } }).then(
+                    (r) => {
+                      if (!r.ok) toast.error(r.error);
+                      reload();
+                    },
+                    () => toast.error("Le changement de droits a échoué."),
+                  );
+                }}
+              >
+                {p.is_admin ? "Retirer l'administration" : "Rendre administrateur"}
               </Button>
             )}
           </li>
@@ -79,7 +99,6 @@ function Team() {
         onSubmit={(v) => {
           if (!edit) return;
           update("profiles", edit.id, { first_name: v("first_name").trim(), job_title: v("job_title").trim(), schedule: v("schedule"), weekly_hours: Number(v("weekly_hours")) || 0, work_days: parseDays(v("work_days")) });
-          act.log("Profil modifié", v("first_name"));
         }}
       />
       <FormDialog
@@ -91,10 +110,15 @@ function Team() {
         fields={[{ name: "email", label: "Adresse e-mail", type: "email", required: true, wide: true }, ...PROFILE_FIELDS, { name: "role", label: "Profil", type: "select", required: true, options: [{ value: "collaborateur", label: "Collaborateur" }, { value: "admin", label: "Administrateur" }] }]}
         initial={{ weekly_hours: "35", work_days: "1,2,3,4,5", role: "collaborateur" }}
         onSubmit={(v) => {
-          if (demo) {
-            insert("profiles", { first_name: v("first_name").trim(), job_title: v("job_title").trim(), email: v("email").trim(), is_admin: v("role") === "admin", active: true, schedule: v("schedule"), weekly_hours: Number(v("weekly_hours")) || 0, work_days: parseDays(v("work_days")) });
-            act.log("Collaborateur ajouté", v("first_name"));
-          }
+          const email = v("email").trim();
+          void invite({ data: { email, first_name: v("first_name").trim(), job_title: v("job_title").trim(), schedule: v("schedule").trim(), weekly_hours: Number(v("weekly_hours")) || 0, work_days: parseDays(v("work_days")), role: v("role") === "admin" ? "admin" : "collaborateur" } }).then(
+            (r) => {
+              if (r.ok) toast.success(`Invitation envoyée à ${email}`);
+              else toast.error(r.error);
+              reload();
+            },
+            () => toast.error("L'invitation n'a pas pu être envoyée."),
+          );
         }}
       />
     </>

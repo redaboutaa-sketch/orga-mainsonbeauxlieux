@@ -46,6 +46,7 @@ export interface Mission {
   recurrence: Recurrence;
   recurrence_days: number | null;
   status: MissionStatus;
+  block_reason: string | null;
   report: string | null;
   time_spent_minutes: number | null;
   links: string | null;

@@ -1,0 +1,54 @@
+import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const invite = z.object({
+  email: z.string().trim().email().max(255),
+  first_name: z.string().trim().min(1).max(80),
+  job_title: z.string().trim().min(1).max(120),
+  schedule: z.string().trim().max(120),
+  weekly_hours: z.number().min(0).max(60),
+  work_days: z.array(z.number().int().min(1).max(7)).max(7),
+  role: z.enum(["admin", "collaborateur"]),
+});
+
+export const inviteMember = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => invite.parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("is_admin");
+    if (!isAdmin) return { ok: false as const, error: "Réservé aux administrateurs." };
+    const origin = getRequestHeader("origin");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: created, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
+      data: { first_name: data.first_name },
+      ...(origin ? { redirectTo: `${origin}/reset-password` } : {}),
+    });
+    if (error || !created.user) {
+      console.error("Invitation refusée", error?.message);
+      const known = /already|registered|exists/i.test(error?.message ?? "");
+      return { ok: false as const, error: known ? "Cette adresse e-mail a déjà un compte." : "L'invitation n'a pas pu être envoyée. Réessayez dans quelques minutes." };
+    }
+    const id = created.user.id;
+    await supabaseAdmin
+      .from("profiles")
+      .update({ first_name: data.first_name, job_title: data.job_title, schedule: data.schedule, weekly_hours: data.weekly_hours, work_days: data.work_days })
+      .eq("id", id);
+    await supabaseAdmin.from("user_roles").upsert({ user_id: id, role: data.role }, { onConflict: "user_id,role" });
+    return { ok: true as const };
+  });
+
+export const setMemberRole = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ user_id: z.string().uuid(), admin: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("is_admin");
+    if (!isAdmin) return { ok: false as const, error: "Réservé aux administrateurs." };
+    if (data.user_id === context.userId) return { ok: false as const, error: "Vous ne pouvez pas modifier vos propres droits." };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("user_roles").delete().eq("user_id", data.user_id);
+    const { error } = await supabaseAdmin.from("user_roles").insert({ user_id: data.user_id, role: data.admin ? "admin" : "collaborateur" });
+    if (error) return { ok: false as const, error: "Le changement de droits a échoué." };
+    return { ok: true as const };
+  });

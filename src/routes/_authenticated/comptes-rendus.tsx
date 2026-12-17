@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { Empty, FormDialog, PageHeader } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { useActions } from "@/lib/actions";
 import { pageHead, searchOf } from "@/lib/head";
 import { OPEN_STATUSES, fmtDate, todayStr } from "@/lib/rules";
 import { useData, useName } from "@/lib/store";
@@ -16,7 +15,6 @@ export const Route = createFileRoute("/_authenticated/comptes-rendus")({
 
 function Reports() {
   const { db, me, insert } = useData();
-  const act = useActions();
   const name = useName();
   const { nouveau } = Route.useSearch();
   const [create, setCreate] = useState(nouveau === "1");
@@ -74,8 +72,6 @@ function Reports() {
         initial={prefill}
         onSubmit={(v) => {
           const r = insert("daily_reports", { author_id: me.id, date: v("date"), done: v("done"), not_done: v("not_done"), issues: v("issues"), contacted: Number(v("contacted")) || 0, converted: Number(v("converted")) || 0, results: v("results"), needs: v("needs"), tomorrow: v("tomorrow"), comments: v("comments"), created_at: new Date().toISOString() });
-          act.notify(db.profiles.filter((p) => p.is_admin && p.active).map((p) => p.id), "compte_rendu", `Compte rendu de ${me.first_name}`, fmtDate(v("date"), "EEEE d MMMM"), "/comptes-rendus", r.id);
-          act.log("Compte rendu transmis", fmtDate(v("date"), "d MMMM yyyy"));
         }}
       />
     </>

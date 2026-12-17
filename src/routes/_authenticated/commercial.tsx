@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { DataTable, FormDialog, PageHeader, Pill, Select, Stat } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { useActions } from "@/lib/actions";
 import { pageHead, searchOf } from "@/lib/head";
 import { PROSPECT_STATUS } from "@/lib/labels";
 import { euro, fmtDate, todayStr } from "@/lib/rules";
@@ -18,7 +17,6 @@ export const Route = createFileRoute("/_authenticated/commercial")({
 
 function Commercial() {
   const { db, me, insert, update } = useData();
-  const act = useActions();
   const name = useName();
   const { statut } = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -87,7 +85,6 @@ function Commercial() {
           };
           if (current) update("prospects", current.id, row);
           else insert("prospects", row);
-          if (status === "converti" && current?.status !== "converti") act.log("Prospect converti", row.name);
         }}
       />
     </>
