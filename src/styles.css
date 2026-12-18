@@ -87,22 +87,23 @@
 
 :root {
   --radius: 1rem;
-  --cream: oklch(0.9549 0.0153 77.07);
-  --beige: oklch(0.8732 0.0336 70.30);
-  --taupe: oklch(0.7017 0.0422 64.58);
-  --brown: oklch(0.3514 0.0504 50.85);
+  /* Palette du logo officiel : blanc cassé, dorés et anthracite chaud. */
+  --cream: oklch(0.9771 0.0074 80.72);
+  --beige: oklch(0.8759 0.0795 82.76);
+  --taupe: oklch(0.7511 0.0789 76.47);
+  --brown: oklch(0.3578 0.008 75.3);
   --background: var(--cream);
   --foreground: var(--brown);
-  --card: oklch(0.992 0.006 80);
+  --card: oklch(1 0 0);
   --card-foreground: var(--brown);
-  --popover: oklch(0.992 0.006 80);
+  --popover: oklch(1 0 0);
   --popover-foreground: var(--brown);
   --primary: var(--brown);
   --primary-foreground: var(--cream);
   --secondary: var(--beige);
   --secondary-foreground: var(--brown);
-  --muted: color-mix(in oklab, var(--beige) 45%, var(--cream));
-  --muted-foreground: oklch(0.5 0.045 55);
+  --muted: color-mix(in oklab, var(--beige) 35%, var(--cream));
+  --muted-foreground: oklch(0.5388 0.002 67.78);
   --accent: var(--beige);
   --accent-foreground: var(--brown);
   --destructive: oklch(0.55 0.2 27);
@@ -113,16 +114,16 @@
   --chart-1: var(--brown);
   --chart-2: var(--taupe);
   --chart-3: oklch(0.62 0.1 150);
-  --chart-4: oklch(0.68 0.14 60);
+  --chart-4: oklch(0.806 0.0868 77.61);
   --chart-5: oklch(0.58 0.11 250);
   --sidebar: var(--brown);
   --sidebar-foreground: var(--cream);
-  --sidebar-primary: var(--cream);
+  --sidebar-primary: var(--beige);
   --sidebar-primary-foreground: var(--brown);
   --sidebar-accent: color-mix(in oklab, var(--cream) 14%, var(--brown));
   --sidebar-accent-foreground: var(--cream);
   --sidebar-border: color-mix(in oklab, var(--cream) 18%, var(--brown));
-  --sidebar-ring: var(--taupe);
+  --sidebar-ring: var(--beige);
   --st-gray: oklch(0.5 0.01 60);
   --st-orange: oklch(0.6 0.16 50);
   --st-blue: oklch(0.5 0.14 250);

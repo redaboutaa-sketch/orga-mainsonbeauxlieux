@@ -4,8 +4,8 @@ import {
   BarChart3, Bell, Briefcase, CalendarDays, CheckCircle2, ClipboardList, FileText, GraduationCap, LayoutDashboard,
   ListChecks, Megaphone, Menu, Package, Settings, ShoppingCart, Target, Users, Building2,
 } from "lucide-react";
-import logo from "@/assets/logo.png.asset.json";
-import mono from "@/assets/monogramme.png.asset.json";
+import logo from "@/assets/logo-officiel.png.asset.json";
+import mono from "@/assets/monogramme-officiel.png.asset.json";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useData } from "@/lib/store";
 import { Avatar } from "./common";
@@ -80,7 +80,7 @@ export function AppShell({ children, userSlot, banner }: { children: ReactNode; 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] print:block">
       <aside className="sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto bg-sidebar p-4 lg:flex print:hidden">
-        <img src={logo.url} alt="Maison Beaux Lieux" width={600} height={469} fetchPriority="high" className="mx-auto h-28 w-auto" />
+        <img src={logo.url} alt="Maison Beaux Lieux" width={1196} height={938} fetchPriority="high" className="mx-auto h-28 w-auto" />
         <NavList />
         <UserBox>{userSlot}</UserBox>
       </aside>
@@ -92,7 +92,7 @@ export function AppShell({ children, userSlot, banner }: { children: ReactNode; 
             </SheetTrigger>
             <SheetContent side="left" className="flex w-72 flex-col gap-4 overflow-y-auto border-sidebar-border bg-sidebar p-4 text-sidebar-foreground">
               <SheetTitle className="sr-only">Menu</SheetTitle>
-              <img src={logo.url} alt="Maison Beaux Lieux" width={600} height={469} className="mx-auto h-24 w-auto" />
+              <img src={logo.url} alt="Maison Beaux Lieux" width={1196} height={938} className="mx-auto h-24 w-auto" />
               <NavList onNavigate={() => setOpen(false)} />
               <UserBox>{userSlot}</UserBox>
             </SheetContent>

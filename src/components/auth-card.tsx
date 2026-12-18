@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import logo from "@/assets/logo.png.asset.json";
+import logo from "@/assets/logo-officiel.png.asset.json";
 
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-sidebar px-4 py-10">
       <div className="w-full max-w-md">
-        <img src={logo.url} alt="Maison Beaux Lieux" width={600} height={469} fetchPriority="high" className="mx-auto mb-6 h-36 w-auto" />
+        <img src={logo.url} alt="Maison Beaux Lieux" width={1196} height={938} fetchPriority="high" className="mx-auto mb-6 h-36 w-auto" />
         <div className="panel p-6 sm:p-8">
           <h1 className="text-3xl font-semibold">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
