@@ -23,6 +23,8 @@ export interface Profile {
   schedule: string;
   weekly_hours: number;
   work_days: number[];
+  /** Services (pôles) auxquels la personne est rattachée. */
+  pole_ids: string[];
 }
 export interface Pole {
   id: string;

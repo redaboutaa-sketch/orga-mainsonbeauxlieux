@@ -5,7 +5,7 @@ import { Empty, FormDialog, MissionBadge, PageHeader, Panel } from "@/components
 import { Button } from "@/components/ui/button";
 import { useActions } from "@/lib/actions";
 import { pageHead } from "@/lib/head";
-import { fmtDateTime, hours, type Decision } from "@/lib/rules";
+import { fmtDateTime, hours, validationRecipients, type Decision } from "@/lib/rules";
 import { useData, useName } from "@/lib/store";
 import type { Mission } from "@/lib/types";
 
@@ -26,7 +26,7 @@ function Validations() {
   const decided = db.missions.filter((m) => m.decided_by && m.status !== "en_attente").sort((a, b) => (b.decided_at ?? "").localeCompare(a.decided_at ?? "")).slice(0, 10);
   return (
     <>
-      <PageHeader title="Validations" subtitle={`${todo.length} mission${todo.length > 1 ? "s" : ""} en attente de votre décision — une seule validation suffit`} />
+      <PageHeader title="Validations" subtitle={`${todo.length} mission${todo.length > 1 ? "s" : ""} en attente de votre décision — une seule validation suffit, la mission validée est renvoyée automatiquement au service concerné`} />
       {todo.length === 0 ? <Empty>Aucune mission en attente de validation.</Empty> : (
         <ul className="grid gap-4">
           {todo.map((m) => (
@@ -42,6 +42,11 @@ function Validations() {
                 <MissionBadge mission={m} />
               </div>
               <p className="mt-3 whitespace-pre-wrap rounded-xl bg-muted p-3 text-sm">{m.report}</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {m.pole_id
+                  ? `Après validation, renvoi au service ${db.poles.find((x) => x.id === m.pole_id)?.name ?? "concerné"} : ${validationRecipients(m, db.profiles).map(name).join(", ")}.`
+                  : `Aucun service indiqué sur cette mission : seul ${name(m.assignee_id)} sera prévenu.`}
+              </p>
               {m.links && (
                 <ul className="mt-2 grid gap-1 text-sm">
                   {m.links.split("\n").filter(Boolean).map((l) => <li key={l}><a href={l} target="_blank" rel="noreferrer" className="break-all underline">{l}</a></li>)}

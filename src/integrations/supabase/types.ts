@@ -564,6 +564,7 @@ export type Database = {
           first_name: string
           id: string
           job_title: string
+          pole_ids: string[]
           schedule: string
           weekly_hours: number
           work_days: number[]
@@ -575,6 +576,7 @@ export type Database = {
           first_name?: string
           id: string
           job_title?: string
+          pole_ids?: string[]
           schedule?: string
           weekly_hours?: number
           work_days?: number[]
@@ -585,6 +587,7 @@ export type Database = {
           first_name?: string
           id?: string
           job_title?: string
+          pole_ids?: string[]
           schedule?: string
           weekly_hours?: number
           work_days?: number[]

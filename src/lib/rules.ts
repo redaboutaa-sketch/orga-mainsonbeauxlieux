@@ -66,6 +66,13 @@ export function decisionBlocker(m: Mission, user: Profile, decision: Decision, n
   return null;
 }
 
+/** Une mission validée est renvoyée à son auteur et aux personnes actives du service concerné. */
+export function validationRecipients(m: Pick<Mission, "pole_id" | "assignee_id">, profiles: Pick<Profile, "id" | "active" | "pole_ids">[]): string[] {
+  const pole = m.pole_id;
+  const service = pole ? profiles.filter((p) => p.active && p.pole_ids.includes(pole)).map((p) => p.id) : [];
+  return [...new Set([m.assignee_id, ...service])];
+}
+
 export const DECISION_STATUS: Record<Decision, MissionStatus> = {
   valider: "validee",
   corriger: "a_corriger",

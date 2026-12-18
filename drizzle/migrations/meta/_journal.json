@@ -8,6 +8,13 @@
       "when": 1797517446280,
       "tag": "0000_gestion_interne_initiale",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797599141321,
+      "tag": "0001_transmission_service_apres_validation",
+      "breakpoints": true
     }
   ]
 }

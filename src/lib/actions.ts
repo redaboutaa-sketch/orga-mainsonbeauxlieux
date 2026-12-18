@@ -62,7 +62,8 @@ export function useActions() {
       const err = decisionBlocker(m, me, decision, note);
       if (err) return fail(err);
       update("missions", m.id, { status: DECISION_STATUS[decision], decided_at: now(), decided_by: me.id, decision_note: note.trim() || null });
-      toast.success({ valider: "Mission validée", corriger: "Correction demandée", refuser: "Mission refusée" }[decision]);
+      const service = db.poles.find((p) => p.id === m.pole_id)?.name;
+      toast.success({ valider: service ? `Mission validée et transmise au service ${service}` : "Mission validée", corriger: "Correction demandée", refuser: "Mission refusée" }[decision]);
       return true;
     },
     submitRequest(input: Pick<MaterialRequest, "reason" | "activity" | "wanted_date" | "urgency" | "comments" | "items">) {

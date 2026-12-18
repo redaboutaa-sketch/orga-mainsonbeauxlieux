@@ -22,6 +22,7 @@ export function buildSeed(): Db {
     schedule: weekly_hours < 35 ? "9h00 – 16h00" : "9h00 – 17h30",
     weekly_hours,
     work_days,
+    pole_ids: [],
   });
   const profiles: Profile[] = [
     person("nasser", "Nasser", "Directeur de structure", true),

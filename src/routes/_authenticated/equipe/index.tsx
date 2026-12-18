@@ -32,6 +32,7 @@ function Team() {
   const setRole = useServerFn(setMemberRole);
   const [edit, setEdit] = useState<Profile | null>(null);
   const [add, setAdd] = useState(false);
+  const [services, setServices] = useState<string[]>([]);
   if (!me.is_admin) return <p className="text-sm text-muted-foreground">Cette page est réservée aux administrateurs.</p>;
   return (
     <>
@@ -47,11 +48,12 @@ function Team() {
                 <Link to="/equipe/$id" params={{ id: p.id }} className="block truncate font-display text-xl font-semibold hover:underline">{p.first_name}</Link>
                 <p className="truncate text-xs text-muted-foreground">{p.job_title}</p>
               </div>
-              <Button size="icon" variant="ghost" aria-label={`Modifier ${p.first_name}`} onClick={() => setEdit(p)}><Pencil /></Button>
+              <Button size="icon" variant="ghost" aria-label={`Modifier ${p.first_name}`} onClick={() => { setServices(p.pole_ids); setEdit(p); }}><Pencil /></Button>
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
               <Pill tone={p.is_admin ? "brown" : "gray"} dot={false}>{p.is_admin ? "Administrateur" : "Collaborateur"}</Pill>
               <Pill tone={p.active ? "green" : "red"}>{p.active ? "Compte actif" : "Compte désactivé"}</Pill>
+              {db.poles.filter((s) => p.pole_ids.includes(s.id)).map((s) => <Pill key={s.id} tone="gray" dot={false}>{s.name}</Pill>)}
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
               {p.schedule || "Horaires à définir"} · {p.weekly_hours} h par semaine · {p.work_days.map((d) => DAYS[d - 1]?.slice(0, 3)).join(", ")}
@@ -98,9 +100,22 @@ function Team() {
         initial={edit ? profileValues(edit) : undefined}
         onSubmit={(v) => {
           if (!edit) return;
-          update("profiles", edit.id, { first_name: v("first_name").trim(), job_title: v("job_title").trim(), schedule: v("schedule"), weekly_hours: Number(v("weekly_hours")) || 0, work_days: parseDays(v("work_days")) });
+          update("profiles", edit.id, { first_name: v("first_name").trim(), job_title: v("job_title").trim(), schedule: v("schedule"), weekly_hours: Number(v("weekly_hours")) || 0, work_days: parseDays(v("work_days")), pole_ids: services });
         }}
-      />
+      >
+        <fieldset>
+          <legend className="text-sm font-medium">Services de rattachement</legend>
+          <p className="text-xs text-muted-foreground">Les missions validées d'un service sont renvoyées automatiquement aux personnes qui y sont rattachées.</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {db.poles.map((s) => (
+              <label key={s.id} className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={services.includes(s.id)} onChange={(e) => setServices((cur) => (e.target.checked ? [...cur, s.id] : cur.filter((x) => x !== s.id)))} />
+                {s.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </FormDialog>
       <FormDialog
         open={add}
         onOpenChange={setAdd}

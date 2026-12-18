@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetSummary, decisionBlocker, isLate, nextDates, objectiveDone, submitBlocker } from "@/lib/rules";
+import { budgetSummary, decisionBlocker, validationRecipients, isLate, nextDates, objectiveDone, submitBlocker } from "@/lib/rules";
 import { buildSeed } from "./fixtures";
 import type { Mission, Profile } from "@/lib/types";
 
@@ -34,6 +34,24 @@ describe("validation obligatoire du travail", () => {
     expect(submitBlocker(m, who("imane"), "  ")).not.toBeNull();
     expect(submitBlocker(m, who("imane"), "Fait")).toBeNull();
     expect(submitBlocker(m, who("albane"), "Fait")).not.toBeNull();
+  });
+});
+
+describe("renvoi au service concerné après validation", () => {
+  const team = [
+    { id: "imane", active: true, pole_ids: ["com"] },
+    { id: "albane", active: true, pole_ids: ["com", "commercial"] },
+    { id: "lily", active: true, pole_ids: ["commercial"] },
+    { id: "marie", active: false, pole_ids: ["com"] },
+  ];
+  it("transmet à l'auteur et aux personnes actives du service de la mission", () => {
+    expect(validationRecipients({ pole_id: "com", assignee_id: "lily" }, team)).toEqual(["lily", "imane", "albane"]);
+  });
+  it("ne prévient pas deux fois l'auteur déjà membre du service", () => {
+    expect(validationRecipients({ pole_id: "com", assignee_id: "imane" }, team)).toEqual(["imane", "albane"]);
+  });
+  it("sans service, seul l'auteur est prévenu", () => {
+    expect(validationRecipients({ pole_id: null, assignee_id: "lily" }, team)).toEqual(["lily"]);
   });
 });
 

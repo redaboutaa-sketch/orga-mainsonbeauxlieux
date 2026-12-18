@@ -41,7 +41,7 @@ async function loadAll(): Promise<Db> {
   const admins = new Set(((roles.data ?? []) as { user_id: string; role: string }[]).filter((r) => r.role === "admin").map((r) => r.user_id));
   const db = Object.fromEntries(TABLES.map((t, i) => [t, (tables[i]?.data ?? []) as unknown[]])) as unknown as Db;
   db.profiles = db.profiles
-    .map((p) => ({ ...p, email: "", is_admin: admins.has(p.id), weekly_hours: Number(p.weekly_hours) }))
+    .map((p) => ({ ...p, email: "", is_admin: admins.has(p.id), weekly_hours: Number(p.weekly_hours), pole_ids: p.pole_ids ?? [] }))
     .sort((a, b) => Number(b.is_admin) - Number(a.is_admin) || a.first_name.localeCompare(b.first_name));
   db.stock_moves.sort((a, b) => b.at.localeCompare(a.at));
   return db;

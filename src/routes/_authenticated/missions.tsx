@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
-import { PageHeader, Select } from "@/components/common";
+import { PageHeader, Panel, Select } from "@/components/common";
 import { MissionFormDialog, MissionList } from "@/components/missions";
 import { Button } from "@/components/ui/button";
 import { pageHead, searchOf } from "@/lib/head";
@@ -27,6 +27,10 @@ function Missions() {
     .filter((m) => (who === "tous" ? true : who === "moi" ? m.assignee_id === me.id || m.associate_ids.includes(me.id) : m.assignee_id === who))
     .filter((m) => (!statut ? true : statut === "retard" ? isLate(m, today) : m.status === statut))
     .sort((a, b) => a.due_date.localeCompare(b.due_date));
+  const fromService = db.missions
+    .filter((m) => m.status === "validee" && !!m.pole_id && me.pole_ids.includes(m.pole_id) && m.assignee_id !== me.id && !m.associate_ids.includes(me.id))
+    .sort((a, b) => (b.decided_at ?? "").localeCompare(a.decided_at ?? ""))
+    .slice(0, 20);
   const set = (patch: { statut?: string | undefined; qui?: string | undefined }) =>
     navigate({ to: ".", search: (p) => ({ ...p, nouvelle: undefined, ...patch }), replace: true });
   return (
@@ -53,6 +57,11 @@ function Missions() {
         )}
       </PageHeader>
       <MissionList missions={list} showOwner={who !== "moi"} empty="Aucune mission ne correspond à ces critères." />
+      {who === "moi" && fromService.length > 0 && (
+        <Panel title="Missions validées transmises à mon service" className="mt-6">
+          <MissionList missions={fromService} showOwner empty="" />
+        </Panel>
+      )}
       {create && (
         <MissionFormDialog
           open

@@ -21,7 +21,7 @@ export function MissionFormDialog({ open, onOpenChange, mission, defaults }: { o
   const fields: FieldDef[] = [
     { name: "title", label: "Intitulé", required: true, wide: true },
     { name: "description", label: "Description détaillée", type: "textarea" },
-    { name: "pole_id", label: "Pôle d'activité", type: "select", options: db.poles.map((p) => ({ value: p.id, label: p.name })) },
+    { name: "pole_id", label: "Service concerné (pôle)", type: "select", options: db.poles.map((p) => ({ value: p.id, label: p.name })) },
     { name: "assignee_id", label: "Collaborateur responsable", type: "select", options: people, required: true },
     { name: "start_date", label: "Date de début", type: "date", required: true },
     { name: "due_date", label: "Date limite", type: "date", required: true },
@@ -187,6 +187,9 @@ export function MissionDetail({ mission, onClose }: { mission: Mission | null; o
                 <div className="rounded-xl border p-3">
                   <p className="text-xs font-medium uppercase text-muted-foreground">Décision de {name(m.decided_by)} le {fmtDateTime(m.decided_at)}</p>
                   {m.decision_note && <p className="mt-1 whitespace-pre-wrap">{m.decision_note}</p>}
+                  {m.status === "validee" && m.pole_id && (
+                    <p className="mt-1">Transmise au service {db.poles.find((p) => p.id === m.pole_id)?.name ?? "concerné"}.</p>
+                  )}
                 </div>
               )}
             </div>
