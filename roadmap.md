@@ -15,6 +15,7 @@
 - [x] Police Nunito et couleurs de sens (vert, orange, rouge, bleu)
 
 ## À faire
+- [ ] Confirmer l'ouverture du lien d'invitation reçu par e-mail et l'enregistrement du mot de passe avec une vraie boîte mail — le reste du parcours (demande, blocage des données, validation dans Équipe, accès) a été vérifié avec un compte d'essai le 19/12
 - [ ] Vérifier dans l'application le parcours complet (soumission avec pièce jointe, validations, annulation, modèles, matériel, téléphone) — l'essai automatique s'est arrêté après le menu et le formulaire rapide ; script prêt dans /tmp/browser/optim (remplacer get_by_text("Options avancées") par exact=True)
 - [ ] E-mails automatiques (attribution, soumission, validation, correction, refus, retard, matériel) — attend le choix d'un nom de domaine pour l'expéditeur
 - [ ] Relance automatique après 24 h, alerte de mission en retard, récapitulatif quotidien pour Nasser et Clothilde, préférences et horaires de notification
