@@ -81,8 +81,8 @@
   --color-st-yellow: var(--st-yellow);
   --color-st-red: var(--st-red);
   --color-st-violet: var(--st-violet);
-  --font-display: "Cormorant Garamond", "Times New Roman", serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -149,7 +149,7 @@
   h2,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: 0.01em;
+    letter-spacing: -0.01em;
   }
 }
 

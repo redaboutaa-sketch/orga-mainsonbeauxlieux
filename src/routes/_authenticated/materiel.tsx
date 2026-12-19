@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { Empty, FormDialog, PageHeader, Pill } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DecideRequest, RequestTracker } from "@/components/requests";
 import { useActions } from "@/lib/actions";
 import { pageHead, searchOf } from "@/lib/head";
 import { CATEGORIES, REQUEST_STATUS } from "@/lib/labels";
@@ -22,6 +23,7 @@ const URGENCY = { faible: "Faible", normale: "Normale", urgente: "Urgente" } as 
 
 function NewRequest({ open, onOpenChange, article }: { open: boolean; onOpenChange: (o: boolean) => void; article?: string | undefined }) {
   const act = useActions();
+  const { db } = useData();
   const [items, setItems] = useState<RequestItem[]>([emptyItem(article)]);
   const [f, setF] = useState({ reason: article ? "Réapprovisionnement du stock" : "", activity: "", wanted_date: "", urgency: "normale" as MaterialRequest["urgency"], comments: "" });
   const setItem = (i: number, patch: Partial<RequestItem>) => setItems((list) => list.map((it, j) => (j === i ? { ...it, ...patch } : it)));
@@ -29,7 +31,7 @@ function NewRequest({ open, onOpenChange, article }: { open: boolean; onOpenChan
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl">Nouvelle demande de matériel</DialogTitle>
+          <DialogTitle className="text-2xl">Nouvelle demande de matériel</DialogTitle>
           <DialogDescription>Nasser et Clothilde seront prévenus. Aucune commande n'est passée automatiquement.</DialogDescription>
         </DialogHeader>
         <form
@@ -44,12 +46,17 @@ function NewRequest({ open, onOpenChange, article }: { open: boolean; onOpenChan
             {items.map((it, i) => (
               <fieldset key={i} className="grid gap-2 rounded-2xl border p-3 sm:grid-cols-6">
                 <legend className="px-1 text-xs font-medium text-muted-foreground">Article {i + 1}</legend>
-                <label className="grid gap-1 text-xs sm:col-span-3">Désignation *<input required className="field" value={it.label} onChange={(e) => setItem(i, { label: e.target.value })} /></label>
-                <label className="grid gap-1 text-xs sm:col-span-1">Quantité *<input required type="number" min={1} className="field" value={it.qty} onChange={(e) => setItem(i, { qty: Number(e.target.value) })} /></label>
-                <label className="grid gap-1 text-xs sm:col-span-2">Prix unitaire estimé (€)<input type="number" min={0} step="any" className="field" value={it.unit_price} onChange={(e) => setItem(i, { unit_price: Number(e.target.value) })} /></label>
-                <label className="grid gap-1 text-xs sm:col-span-2">Catégorie<select className="field" value={it.category} onChange={(e) => setItem(i, { category: e.target.value })}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-                <label className="grid gap-1 text-xs sm:col-span-2">Fournisseur proposé<input className="field" value={it.supplier} onChange={(e) => setItem(i, { supplier: e.target.value })} /></label>
-                <label className="grid gap-1 text-xs sm:col-span-2">Lien vers le produit<input type="url" className="field" value={it.link} onChange={(e) => setItem(i, { link: e.target.value })} /></label>
+                <label className="grid gap-1 text-xs sm:col-span-4">Désignation du produit ou matériel *<input required className="field" value={it.label} onChange={(e) => setItem(i, { label: e.target.value })} /></label>
+                <label className="grid gap-1 text-xs sm:col-span-2">Quantité *<input required type="number" min={1} className="field" value={it.qty} onChange={(e) => setItem(i, { qty: Number(e.target.value) })} /></label>
+                <label className="grid gap-1 text-xs sm:col-span-2">Prix estimatif à l'unité (€, facultatif)<input type="number" min={0} step="any" className="field" value={it.unit_price || ""} onChange={(e) => setItem(i, { unit_price: Number(e.target.value) })} /></label>
+                <label className="grid gap-1 text-xs sm:col-span-4">Lien fournisseur (facultatif)<input type="url" placeholder="https://…" className="field" value={it.link} onChange={(e) => setItem(i, { link: e.target.value })} /></label>
+                <details className="text-xs sm:col-span-6">
+                  <summary className="cursor-pointer font-medium text-muted-foreground">Catégorie et fournisseur</summary>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                    <label className="grid gap-1">Catégorie<select className="field" value={it.category} onChange={(e) => setItem(i, { category: e.target.value })}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+                    <label className="grid gap-1">Fournisseur proposé<input className="field" value={it.supplier} onChange={(e) => setItem(i, { supplier: e.target.value })} /></label>
+                  </div>
+                </details>
                 {items.length > 1 && (
                   <Button type="button" size="sm" variant="ghost" className="justify-self-start sm:col-span-6" onClick={() => setItems((l) => l.filter((_, j) => j !== i))}><Trash2 /> Retirer cet article</Button>
                 )}
@@ -58,11 +65,11 @@ function NewRequest({ open, onOpenChange, article }: { open: boolean; onOpenChan
             <Button type="button" variant="outline" className="justify-self-start" onClick={() => setItems((l) => [...l, emptyItem()])}><Plus /> Ajouter un article</Button>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1 text-sm font-medium">Motif *<input required className="field" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></label>
-            <label className="grid gap-1 text-sm font-medium">Formation ou activité concernée<input className="field" value={f.activity} onChange={(e) => setF({ ...f, activity: e.target.value })} /></label>
-            <label className="grid gap-1 text-sm font-medium">Date souhaitée de réception<input type="date" className="field" value={f.wanted_date} onChange={(e) => setF({ ...f, wanted_date: e.target.value })} /></label>
+            <label className="grid gap-1 text-sm font-medium">Motif de la demande *<input required className="field" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></label>
+            <label className="grid gap-1 text-sm font-medium">Service concerné<select className="field" value={f.activity} onChange={(e) => setF({ ...f, activity: e.target.value })}><option value="">—</option>{db.poles.map((p) => <option key={p.id}>{p.name}</option>)}</select></label>
+            <label className="grid gap-1 text-sm font-medium">Date souhaitée<input type="date" className="field" value={f.wanted_date} onChange={(e) => setF({ ...f, wanted_date: e.target.value })} /></label>
             <label className="grid gap-1 text-sm font-medium">Niveau d'urgence<select className="field" value={f.urgency} onChange={(e) => setF({ ...f, urgency: e.target.value as MaterialRequest["urgency"] })}>{Object.entries(URGENCY).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-            <label className="grid gap-1 text-sm font-medium sm:col-span-2">Commentaires<textarea rows={2} className="field" value={f.comments} onChange={(e) => setF({ ...f, comments: e.target.value })} /></label>
+            <label className="grid gap-1 text-sm font-medium sm:col-span-2">Commentaire (facultatif)<textarea rows={2} className="field" value={f.comments} onChange={(e) => setF({ ...f, comments: e.target.value })} /></label>
           </div>
           <p className="text-right text-lg font-semibold">Montant total estimé : <span className="tabular-nums">{euro(requestTotal(items))}</span></p>
           <DialogFooter>
@@ -70,37 +77,6 @@ function NewRequest({ open, onOpenChange, article }: { open: boolean; onOpenChan
             <Button type="submit">Envoyer la demande</Button>
           </DialogFooter>
         </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function Decide({ request, onClose }: { request: MaterialRequest; onClose: () => void }) {
-  const act = useActions();
-  const [qty, setQty] = useState(request.items.map((i) => i.qty));
-  const [note, setNote] = useState("");
-  const done = (ok: boolean) => ok && onClose();
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl">Décision sur la demande</DialogTitle>
-          <DialogDescription>Ajustez les quantités autorisées pour accepter partiellement. Une seule validation suffit.</DialogDescription>
-        </DialogHeader>
-        <ul className="grid gap-2">
-          {request.items.map((it, i) => (
-            <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-muted px-3 py-2 text-sm">
-              <span className="min-w-0"><span className="block truncate font-medium">{it.label}</span><span className="text-xs text-muted-foreground">Demandé : {it.qty} · {euro(it.unit_price)} l'unité</span></span>
-              <label className="flex items-center gap-2 text-xs">Autorisé<input type="number" min={0} max={it.qty} className="field w-20" value={qty[i] ?? 0} onChange={(e) => setQty((q) => q.map((x, j) => (j === i ? Number(e.target.value) : x)))} /></label>
-            </li>
-          ))}
-        </ul>
-        <label className="grid gap-1 text-sm font-medium">Commentaire (obligatoire pour un refus ou une demande d'informations)<textarea rows={3} className="field" value={note} onChange={(e) => setNote(e.target.value)} /></label>
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => done(act.decideRequest(request, "refusee", note, qty))}>Refuser</Button>
-          <Button variant="outline" onClick={() => done(act.decideRequest(request, "infos", note, qty))}>Demander des informations</Button>
-          <Button onClick={() => done(act.decideRequest(request, "acceptee", note, qty))}>Accepter</Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -118,7 +94,7 @@ function Material() {
   const list = db.material_requests.filter((r) => me.is_admin || r.requester_id === me.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
   return (
     <>
-      <PageHeader title="Demandes de matériel" subtitle={me.is_admin ? "Toutes les demandes de l'équipe" : "Vos demandes"}>
+      <PageHeader title={me.is_admin ? "Demandes de matériel" : "Mes demandes"} subtitle={me.is_admin ? "Toutes les demandes de l'équipe" : "Vos demandes de matériel et leur suivi"}>
         <Button onClick={() => setCreate(true)}><Plus /> Nouvelle demande</Button>
       </PageHeader>
       {list.length === 0 ? <Empty>Aucune demande de matériel.</Empty> : (
@@ -150,6 +126,7 @@ function Material() {
                   ))}
                 </ul>
                 {r.comments && <p className="mt-2 text-sm text-muted-foreground">{r.comments}</p>}
+                <div className="mt-3"><RequestTracker request={r} /></div>
                 {r.decided_by && (
                   <p className="mt-2 text-sm">Décision de <strong>{name(r.decided_by)}</strong> le {fmtDateTime(r.decided_at)}{r.decision_note && ` — ${r.decision_note}`}</p>
                 )}
@@ -176,7 +153,7 @@ function Material() {
           article={article}
         />
       )}
-      {decide && <Decide request={decide} onClose={() => setDecide(null)} />}
+      {decide && <DecideRequest request={decide} onClose={() => setDecide(null)} />}
       <FormDialog
         open={!!order}
         onOpenChange={(o) => !o && setOrder(null)}

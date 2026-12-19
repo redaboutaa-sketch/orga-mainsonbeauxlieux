@@ -15,6 +15,13 @@
       "when": 1797599141321,
       "tag": "0001_transmission_service_apres_validation",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797678158703,
+      "tag": "0002_optimisation_gestion_interne",
+      "breakpoints": true
     }
   ]
 }

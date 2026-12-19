@@ -7,7 +7,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { inviteMember, setMemberRole } from "@/lib/team.functions";
 import { pageHead } from "@/lib/head";
-import { DAYS } from "@/lib/labels";
+import { DAYS, MODULES } from "@/lib/labels";
 import { useData } from "@/lib/store";
 import type { Profile } from "@/lib/types";
 
@@ -33,6 +33,7 @@ function Team() {
   const [edit, setEdit] = useState<Profile | null>(null);
   const [add, setAdd] = useState(false);
   const [services, setServices] = useState<string[]>([]);
+  const [modules, setModules] = useState<string[]>([]);
   if (!me.is_admin) return <p className="text-sm text-muted-foreground">Cette page est réservée aux administrateurs.</p>;
   return (
     <>
@@ -45,10 +46,10 @@ function Team() {
             <div className="flex items-center gap-3">
               <Avatar name={p.first_name} />
               <div className="min-w-0 flex-1">
-                <Link to="/equipe/$id" params={{ id: p.id }} className="block truncate font-display text-xl font-semibold hover:underline">{p.first_name}</Link>
+                <Link to="/equipe/$id" params={{ id: p.id }} className="block truncate text-xl font-semibold hover:underline">{p.first_name}</Link>
                 <p className="truncate text-xs text-muted-foreground">{p.job_title}</p>
               </div>
-              <Button size="icon" variant="ghost" aria-label={`Modifier ${p.first_name}`} onClick={() => { setServices(p.pole_ids); setEdit(p); }}><Pencil /></Button>
+              <Button size="icon" variant="ghost" aria-label={`Modifier ${p.first_name}`} onClick={() => { setServices(p.pole_ids); setModules(p.modules); setEdit(p); }}><Pencil /></Button>
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
               <Pill tone={p.is_admin ? "brown" : "gray"} dot={false}>{p.is_admin ? "Administrateur" : "Collaborateur"}</Pill>
@@ -100,7 +101,7 @@ function Team() {
         initial={edit ? profileValues(edit) : undefined}
         onSubmit={(v) => {
           if (!edit) return;
-          update("profiles", edit.id, { first_name: v("first_name").trim(), job_title: v("job_title").trim(), schedule: v("schedule"), weekly_hours: Number(v("weekly_hours")) || 0, work_days: parseDays(v("work_days")), pole_ids: services });
+          update("profiles", edit.id, { first_name: v("first_name").trim(), job_title: v("job_title").trim(), schedule: v("schedule"), weekly_hours: Number(v("weekly_hours")) || 0, work_days: parseDays(v("work_days")), pole_ids: services, modules }, "Fiche mise à jour");
         }}
       >
         <fieldset>
@@ -115,6 +116,20 @@ function Team() {
             ))}
           </div>
         </fieldset>
+        {edit && !edit.is_admin && (
+          <fieldset className="mt-4">
+            <legend className="text-sm font-medium">Activités accessibles</legend>
+            <p className="text-xs text-muted-foreground">Décochez une activité pour la retirer du menu de cette personne ; elle ne pourra plus en consulter les données.</p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {MODULES.map((m) => (
+                <label key={m.id} className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={modules.includes(m.id)} onChange={(e) => setModules((cur) => (e.target.checked ? [...cur, m.id] : cur.filter((x) => x !== m.id)))} />
+                  {m.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
       </FormDialog>
       <FormDialog
         open={add}

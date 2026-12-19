@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetSummary, decisionBlocker, validationRecipients, isLate, nextDates, objectiveDone, submitBlocker } from "@/lib/rules";
+import { budgetSummary, decisionBlocker, validationRecipients, isLate, nextDates, objectiveDone, submitBlocker, requestStage, missionStats, REQUEST_STAGES } from "@/lib/rules";
 import { buildSeed } from "./fixtures";
 import type { Mission, Profile } from "@/lib/types";
 
@@ -105,5 +105,35 @@ describe("missions récurrentes", () => {
     expect(nextDates({ ...m, recurrence: "hebdomadaire" })?.due_date).toBe("2026-03-10");
     expect(nextDates({ ...m, recurrence: "mensuelle" })?.due_date).toBe("2026-04-03");
     expect(nextDates({ ...m, recurrence: "personnalisee" })?.due_date).toBe("2026-03-06");
+  });
+});
+
+describe("statut annulé et retard", () => {
+  it("une mission annulée n'est ni en retard ni comptée dans les missions attribuées", () => {
+    const cancelled = mission({ status: "annulee", due_date: "2020-01-01" });
+    expect(isLate(cancelled, "2026-01-01")).toBe(false);
+    expect(missionStats([cancelled, mission({ status: "a_faire" })], "2026-01-01").total).toBe(1);
+  });
+  it("le retard s'ajoute au statut sans le remplacer", () => {
+    const late = mission({ status: "en_cours", due_date: "2020-01-01" });
+    expect(isLate(late, "2026-01-01")).toBe(true);
+    expect(late.status).toBe("en_cours");
+  });
+});
+
+describe("suivi d'une demande de matériel", () => {
+  const r = (status: "en_attente" | "acceptee" | "partielle" | "infos" | "refusee") => ({ id: "x", status });
+  const o = (status: "a_commander" | "commandee" | "partielle" | "receptionnee" | "annulee") => [{ request_id: "x", status }];
+  const label = (step: number) => REQUEST_STAGES[step];
+  it("suit les étapes de l'envoi à la mise à disposition", () => {
+    expect(label(requestStage(r("en_attente"), []).step)).toBe("En attente de validation");
+    expect(label(requestStage(r("acceptee"), []).step)).toBe("Acceptée");
+    expect(label(requestStage(r("partielle"), o("commandee")).step)).toBe("Commandée");
+    expect(label(requestStage(r("acceptee"), o("partielle")).step)).toBe("Livraison partielle");
+    expect(label(requestStage(r("acceptee"), o("receptionnee")).step)).toBe("Disponible");
+  });
+  it("une commande annulée ne fait pas avancer la demande, un refus l'arrête", () => {
+    expect(label(requestStage(r("acceptee"), o("annulee")).step)).toBe("Acceptée");
+    expect(requestStage(r("refusee"), []).refused).toBe(true);
   });
 });

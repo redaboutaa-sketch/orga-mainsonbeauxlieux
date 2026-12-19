@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { BookOpen, Plus } from "lucide-react";
 import { PageHeader, Panel, Select } from "@/components/common";
 import { MissionFormDialog, MissionList } from "@/components/missions";
 import { Button } from "@/components/ui/button";
@@ -21,11 +21,11 @@ function Missions() {
   const { statut, qui, nouvelle } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [create, setCreate] = useState(nouvelle === "1" && me.is_admin);
-  const who = me.is_admin ? (qui ?? "moi") : "moi";
+  const who = me.is_admin ? (qui ?? "tous") : "moi";
   const today = todayStr();
   const list = db.missions
     .filter((m) => (who === "tous" ? true : who === "moi" ? m.assignee_id === me.id || m.associate_ids.includes(me.id) : m.assignee_id === who))
-    .filter((m) => (!statut ? true : statut === "retard" ? isLate(m, today) : m.status === statut))
+    .filter((m) => (!statut ? m.status !== "annulee" : statut === "retard" ? isLate(m, today) : m.status === statut))
     .sort((a, b) => a.due_date.localeCompare(b.due_date));
   const fromService = db.missions
     .filter((m) => m.status === "validee" && !!m.pole_id && me.pole_ids.includes(m.pole_id) && m.assignee_id !== me.id && !m.associate_ids.includes(me.id))
@@ -41,7 +41,7 @@ function Missions() {
             label="Collaborateur"
             value={who}
             onChange={(v) => set({ qui: v })}
-            options={[{ value: "moi", label: "Mes missions" }, { value: "tous", label: "Toute l'équipe" }, ...db.profiles.filter((p) => p.id !== me.id).map((p) => ({ value: p.id, label: p.first_name }))]}
+            options={[{ value: "tous", label: "Toute l'équipe" }, { value: "moi", label: "Mes missions" }, ...db.profiles.filter((p) => p.id !== me.id).map((p) => ({ value: p.id, label: p.first_name }))]}
           />
         )}
         <Select
@@ -50,6 +50,7 @@ function Missions() {
           onChange={(v) => set({ statut: v || undefined })}
           options={[{ value: "", label: "Tous les statuts" }, { value: "retard", label: "En retard" }, ...(Object.keys(MISSION_STATUS) as MissionStatus[]).map((s) => ({ value: s, label: MISSION_STATUS[s].label }))]}
         />
+        {me.is_admin && <Button asChild variant="outline"><Link to="/modeles"><BookOpen /> Modèles</Link></Button>}
         {me.is_admin && (
           <Button onClick={() => setCreate(true)}>
             <Plus /> Nouvelle mission
@@ -69,7 +70,6 @@ function Missions() {
             setCreate(o);
             if (!o && nouvelle) void navigate({ to: ".", search: (p) => ({ ...p, nouvelle: undefined }), replace: true });
           }}
-          defaults={{ assignee_id: me.id }}
         />
       )}
     </>

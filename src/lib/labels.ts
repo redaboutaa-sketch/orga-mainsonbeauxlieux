@@ -12,13 +12,22 @@ export type Tone = "gray" | "orange" | "blue" | "green" | "yellow" | "red" | "vi
 
 export const MISSION_STATUS: Record<MissionStatus, { label: string; tone: Tone }> = {
   a_faire: { label: "À faire", tone: "gray" },
-  en_cours: { label: "En cours", tone: "orange" },
-  en_attente: { label: "En attente de validation", tone: "blue" },
-  validee: { label: "Terminée et validée", tone: "green" },
-  a_corriger: { label: "À corriger", tone: "yellow" },
+  en_cours: { label: "En cours", tone: "brown" },
+  en_attente: { label: "Soumise pour validation", tone: "blue" },
+  validee: { label: "Validée", tone: "green" },
+  a_corriger: { label: "À corriger", tone: "orange" },
   refusee: { label: "Refusée", tone: "red" },
   bloquee: { label: "Bloquée", tone: "violet" },
+  annulee: { label: "Annulée", tone: "gray" },
 };
+/** Activités dont l'accès se règle par collaborateur dans l'onglet Équipe. */
+export const MODULES = [
+  { id: "formations", label: "Formations" },
+  { id: "coworking", label: "Coworking" },
+  { id: "commercial", label: "Commercial" },
+  { id: "communication", label: "Communication" },
+  { id: "stocks", label: "Stocks" },
+] as const;
 export const PRIORITY: Record<Priority, { label: string; tone: Tone }> = {
   basse: { label: "Basse", tone: "gray" },
   normale: { label: "Normale", tone: "brown" },
@@ -52,7 +61,7 @@ export const CONTENT_STATUS: Record<ContentStatus, { label: string; tone: Tone }
 export const REQUEST_STATUS: Record<RequestStatus, { label: string; tone: Tone }> = {
   en_attente: { label: "En attente de validation", tone: "blue" },
   acceptee: { label: "Validée", tone: "green" },
-  partielle: { label: "Acceptée partiellement", tone: "yellow" },
+  partielle: { label: "Acceptée partiellement", tone: "green" },
   infos: { label: "Informations demandées", tone: "orange" },
   refusee: { label: "Refusée", tone: "red" },
 };

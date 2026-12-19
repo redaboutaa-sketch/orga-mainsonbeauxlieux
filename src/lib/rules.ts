@@ -161,7 +161,7 @@ export function dayCapacityMin(p: Profile, day: string) {
 /** Conflit : absence, jour non travaillé ou charge prévue supérieure au temps disponible. */
 export function dayConflict(db: Pick<Db, "absences" | "missions">, p: Profile, day: string): string | null {
   const load = db.missions
-    .filter((m) => m.assignee_id === p.id && m.due_date === day && m.status !== "validee" && m.status !== "refusee")
+    .filter((m) => m.assignee_id === p.id && m.due_date === day && m.status !== "validee" && m.status !== "refusee" && m.status !== "annulee")
     .reduce((s, m) => s + m.estimated_minutes, 0);
   if (load === 0) return null;
   if (isAbsent(db, p.id, day)) return "Absence ce jour-là";
@@ -173,7 +173,7 @@ export function dayConflict(db: Pick<Db, "absences" | "missions">, p: Profile, d
 export function weekLoad(missions: Mission[], userId: string, weekStart: string) {
   const end = iso(addDays(parseISO(weekStart), 6));
   return missions
-    .filter((m) => m.assignee_id === userId && m.due_date >= weekStart && m.due_date <= end && m.status !== "refusee")
+    .filter((m) => m.assignee_id === userId && m.due_date >= weekStart && m.due_date <= end && m.status !== "refusee" && m.status !== "annulee")
     .reduce((s, m) => s + m.estimated_minutes, 0);
 }
 
@@ -193,7 +193,9 @@ export function nextDates(m: Pick<Mission, "recurrence" | "recurrence_days" | "s
 export function missionStats(missions: Mission[], today: string) {
   const c = (s: MissionStatus) => missions.filter((m) => m.status === s).length;
   return {
-    total: missions.length,
+    /** Les missions annulées ne comptent pas dans les missions attribuées. */
+    total: missions.length - c("annulee"),
+    annulee: c("annulee"),
     a_faire: c("a_faire"),
     en_cours: c("en_cours"),
     en_attente: c("en_attente"),
@@ -211,4 +213,23 @@ export function requestDecisionBlocker(r: MaterialRequest, user: Profile, decisi
   if ((decision === "refusee" || decision === "infos") && !note.trim())
     return decision === "refusee" ? "La justification du refus est obligatoire." : "Précisez les informations attendues.";
   return null;
+}
+
+export const REQUEST_STAGES = ["Demande envoyée", "En attente de validation", "Acceptée", "Commandée", "Livraison partielle", "Réceptionnée", "Disponible"] as const;
+/**
+ * Avancement d'une demande de matériel : `step` est la dernière étape atteinte dans REQUEST_STAGES.
+ * Le matériel est disponible dès que la commande est entièrement réceptionnée (le stock est alors à jour).
+ */
+export function requestStage(r: Pick<MaterialRequest, "id" | "status">, orders: Pick<Order, "request_id" | "status">[]): { step: number; refused: boolean } {
+  if (r.status === "refusee") return { step: 1, refused: true };
+  if (r.status === "en_attente" || r.status === "infos") return { step: 1, refused: false };
+  const order = orders.find((o) => o.request_id === r.id && o.status !== "annulee");
+  const step = !order || order.status === "a_commander" ? 2 : order.status === "commandee" ? 3 : order.status === "partielle" ? 4 : 6;
+  return { step, refused: false };
+}
+/** Temps écoulé en clair : « 35 min », « 5 h », « 3 j ». */
+export function elapsed(from: string | null, now = Date.now()): string {
+  if (!from) return "—";
+  const min = Math.max(0, Math.round((now - new Date(from).getTime()) / 60000));
+  return min < 60 ? `${min} min` : min < 48 * 60 ? `${Math.floor(min / 60)} h` : `${Math.floor(min / 1440)} j`;
 }

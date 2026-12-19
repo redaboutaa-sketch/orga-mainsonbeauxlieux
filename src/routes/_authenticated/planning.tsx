@@ -41,7 +41,7 @@ function Planning() {
     set({ date: iso(vue === "jour" ? addDays(d, n) : vue === "semaine" ? addDays(d, 7 * n) : addMonths(d, n)) });
   };
   const people = db.profiles.filter((p) => p.active && (!s.qui || p.id === s.qui));
-  const missions = db.missions.filter((m) => (!s.pole || m.pole_id === s.pole) && (!s.prio || m.priority === s.prio) && m.status !== "refusee");
+  const missions = db.missions.filter((m) => (!s.pole || m.pole_id === s.pole) && (!s.prio || m.priority === s.prio) && m.status !== "refusee" && m.status !== "annulee");
   const monday = iso(startOfWeek(parseISO(ref), { weekStartsOn: 1 }));
   const week = Array.from({ length: 7 }, (_, i) => iso(addDays(parseISO(monday), i)));
   const events = (day: string) => [
@@ -107,7 +107,7 @@ function Planning() {
               const load = weekLoad(db.missions, p.id, monday);
               return [
                 <div key={p.id} className="border-t pt-2">
-                  <p className="font-display text-lg font-semibold">{p.first_name}</p>
+                  <p className="text-lg font-semibold">{p.first_name}</p>
                   <p className={cn("text-xs", load > p.weekly_hours * 60 ? "font-semibold text-st-red" : "text-muted-foreground")}>{hours(load)} / {p.weekly_hours} h</p>
                 </div>,
                 ...week.map((day) => {

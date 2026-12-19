@@ -54,7 +54,7 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
+        <h1 className="text-2xl font-extrabold sm:text-3xl">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2 print:hidden">{children}</div>}
@@ -90,7 +90,7 @@ export function Panel({ title, action, children, className }: { title?: string |
     <section className={cn("panel p-5", className)}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          {title && <h2 className="text-xl font-semibold">{title}</h2>}
+          {title && <h2 className="text-lg font-bold">{title}</h2>}
           {action}
         </div>
       )}
@@ -103,7 +103,7 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 export function Avatar({ name, className }: { name: string; className?: string | undefined }) {
   return (
-    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-lg font-semibold text-secondary-foreground", className)}>
+    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-semibold text-secondary-foreground", className)}>
       {name.slice(0, 1).toUpperCase()}
     </span>
   );
@@ -128,10 +128,12 @@ export interface FieldDef {
   required?: boolean;
   wide?: boolean;
   placeholder?: string;
+  /** Rangé dans « Options avancées », replié par défaut. */
+  advanced?: boolean;
 }
 export type Getter = (key: string) => string;
 
-export function FormDialog({ open, onOpenChange, title, description, fields, initial, submitLabel = "Enregistrer", onSubmit, children }: {
+export function FormDialog({ open, onOpenChange, title, description, fields, initial, submitLabel = "Enregistrer", onSubmit, children, top, advanced }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   title: string;
@@ -141,6 +143,10 @@ export function FormDialog({ open, onOpenChange, title, description, fields, ini
   submitLabel?: string | undefined;
   onSubmit: (get: Getter) => boolean | void;
   children?: ReactNode;
+  /** Contenu placé avant les champs. */
+  top?: ReactNode;
+  /** Contenu ajouté dans « Options avancées ». */
+  advanced?: ReactNode;
 }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -152,23 +158,9 @@ export function FormDialog({ open, onOpenChange, title, description, fields, ini
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   const get: Getter = (k) => values[k] ?? "";
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl">{title}</DialogTitle>
-          <DialogDescription>{description ?? "Les champs marqués d'un astérisque sont obligatoires."}</DialogDescription>
-        </DialogHeader>
-        <form
-          className="grid gap-4 sm:grid-cols-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const missing = fields.find((f) => f.required && !get(f.name).trim());
-            if (missing) return setError(`Le champ « ${missing.label} » est obligatoire.`);
-            if (onSubmit(get) !== false) onOpenChange(false);
-          }}
-        >
-          {fields.map((f) => {
+  const main = fields.filter((f) => !f.advanced);
+  const adv = fields.filter((f) => f.advanced);
+  const renderField = (f: FieldDef) => {
             const id = `f-${f.name}`;
             const common = {
               id,
@@ -200,7 +192,34 @@ export function FormDialog({ open, onOpenChange, title, description, fields, ini
                 )}
               </div>
             );
-          })}
+          };
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="text-2xl">{title}</DialogTitle>
+          <DialogDescription>{description ?? "Les champs marqués d'un astérisque sont obligatoires."}</DialogDescription>
+        </DialogHeader>
+        <form
+          className="grid gap-4 sm:grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const missing = fields.find((f) => f.required && !get(f.name).trim());
+            if (missing) return setError(`Le champ « ${missing.label} » est obligatoire.`);
+            if (onSubmit(get) !== false) onOpenChange(false);
+          }}
+        >
+          {top && <div className="sm:col-span-2">{top}</div>}
+          {main.map(renderField)}
+          {(adv.length > 0 || advanced) && (
+            <details className="rounded-2xl border bg-muted/40 p-3 sm:col-span-2">
+              <summary className="cursor-pointer text-sm font-semibold">Options avancées</summary>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                {adv.map(renderField)}
+                {advanced && <div className="grid gap-4 sm:col-span-2">{advanced}</div>}
+              </div>
+            </details>
+          )}
           {children && <div className="sm:col-span-2">{children}</div>}
           {error && <p className="text-sm font-medium text-destructive sm:col-span-2">{error}</p>}
           <DialogFooter className="sm:col-span-2">

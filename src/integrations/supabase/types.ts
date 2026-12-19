@@ -72,6 +72,48 @@ export type Database = {
         }
         Relationships: []
       }
+      attachments: {
+        Row: {
+          at: string
+          id: string
+          mime: string
+          mission_id: string
+          name: string
+          path: string
+          size: number
+          uploaded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          id?: string
+          mime?: string
+          mission_id: string
+          name: string
+          path: string
+          size?: number
+          uploaded_by: string
+        }
+        Update: {
+          at?: string
+          id?: string
+          mime?: string
+          mission_id?: string
+          name?: string
+          path?: string
+          size?: number
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attachments_mission_id_fkey"
+            columns: ["mission_id"]
+            isOneToOne: false
+            referencedRelation: "missions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           client: string
@@ -293,12 +335,64 @@ export type Database = {
           },
         ]
       }
+      mission_templates: {
+        Row: {
+          checklist: NonNullable<Json>
+          created_at: string
+          description: string
+          estimated_minutes: number
+          id: string
+          instructions: string
+          pole_id: string | null
+          priority: string
+          recurrence: string
+          recurrence_days: number | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          checklist?: NonNullable<Json>
+          created_at?: string
+          description?: string
+          estimated_minutes?: number
+          id?: string
+          instructions?: string
+          pole_id?: string | null
+          priority?: string
+          recurrence?: string
+          recurrence_days?: number | null
+          title: string
+        }
+        Update: {
+          checklist?: NonNullable<Json>
+          created_at?: string
+          description?: string
+          estimated_minutes?: number
+          id?: string
+          instructions?: string
+          pole_id?: string | null
+          priority?: string
+          recurrence?: string
+          recurrence_days?: number | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mission_templates_pole_id_fkey"
+            columns: ["pole_id"]
+            isOneToOne: false
+            referencedRelation: "poles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       missions: {
         Row: {
           assignee_id: string
           associate_ids: string[]
           block_reason: string | null
           checklist: NonNullable<Json>
+          comment: string | null
           correction_count: number
           created_at: string
           created_by: string | null
@@ -330,6 +424,7 @@ export type Database = {
           associate_ids?: string[]
           block_reason?: string | null
           checklist?: NonNullable<Json>
+          comment?: string | null
           correction_count?: number
           created_at?: string
           created_by?: string | null
@@ -360,6 +455,7 @@ export type Database = {
           associate_ids?: string[]
           block_reason?: string | null
           checklist?: NonNullable<Json>
+          comment?: string | null
           correction_count?: number
           created_at?: string
           created_by?: string | null
@@ -564,6 +660,7 @@ export type Database = {
           first_name: string
           id: string
           job_title: string
+          modules: string[]
           pole_ids: string[]
           schedule: string
           weekly_hours: number
@@ -576,6 +673,7 @@ export type Database = {
           first_name?: string
           id: string
           job_title?: string
+          modules?: string[]
           pole_ids?: string[]
           schedule?: string
           weekly_hours?: number
@@ -587,6 +685,7 @@ export type Database = {
           first_name?: string
           id?: string
           job_title?: string
+          modules?: string[]
           pole_ids?: string[]
           schedule?: string
           weekly_hours?: number
@@ -853,6 +952,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      can_use: { Args: { _module: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

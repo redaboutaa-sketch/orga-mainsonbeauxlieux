@@ -5,7 +5,8 @@ export type MissionStatus =
   | "validee"
   | "a_corriger"
   | "refusee"
-  | "bloquee";
+  | "bloquee"
+  | "annulee";
 export type Priority = "basse" | "normale" | "haute" | "urgente";
 export type Recurrence = "aucune" | "quotidienne" | "hebdomadaire" | "mensuelle" | "personnalisee";
 
@@ -25,6 +26,8 @@ export interface Profile {
   work_days: number[];
   /** Services (pôles) auxquels la personne est rattachée. */
   pole_ids: string[];
+  /** Activités auxquelles la personne a accès (les administrateurs ont tout). */
+  modules: string[];
 }
 export interface Pole {
   id: string;
@@ -52,6 +55,8 @@ export interface Mission {
   report: string | null;
   time_spent_minutes: number | null;
   links: string | null;
+  /** Commentaire complémentaire laissé à la soumission. */
+  comment: string | null;
   submitted_at: string | null;
   submitted_by: string | null;
   decided_at: string | null;
@@ -265,6 +270,29 @@ export interface Settings {
   reminder_hours: number;
   due_soon_days: number;
 }
+export interface MissionTemplate {
+  id: string;
+  title: string;
+  description: string;
+  instructions: string;
+  pole_id: string | null;
+  estimated_minutes: number;
+  priority: Priority;
+  checklist: ChecklistItem[];
+  recurrence: Recurrence;
+  recurrence_days: number | null;
+  created_at: string;
+}
+export interface Attachment {
+  id: string;
+  mission_id: string;
+  path: string;
+  name: string;
+  mime: string;
+  size: number;
+  uploaded_by: string;
+  at: string;
+}
 export interface Db {
   profiles: Profile[];
   poles: Pole[];
@@ -283,6 +311,8 @@ export interface Db {
   bookings: Booking[];
   absences: Absence[];
   settings: Settings[];
+  mission_templates: MissionTemplate[];
+  attachments: Attachment[];
 }
 export type TableName = keyof Db;
 export type Row<T extends TableName> = Db[T][number];

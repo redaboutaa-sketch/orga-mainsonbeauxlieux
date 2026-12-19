@@ -23,6 +23,7 @@ export function buildSeed(): Db {
     weekly_hours,
     work_days,
     pole_ids: [],
+    modules: ["formations", "coworking", "commercial", "communication", "stocks"],
   });
   const profiles: Profile[] = [
     person("nasser", "Nasser", "Directeur de structure", true),
@@ -55,6 +56,7 @@ export function buildSeed(): Db {
     report: null,
     time_spent_minutes: null,
     links: null,
+    comment: null,
     submitted_at: null,
     submitted_by: null,
     decided_at: null,
@@ -159,6 +161,8 @@ export function buildSeed(): Db {
       { id: "b-2", client: "Client exemple", space: "Cabine 3", date: d(1), start_time: "14:00", end_time: "15:00", kind: "visite", status: "en_attente", notes: "" },
     ],
     absences: [{ id: "a-1", user_id: "lily", start_date: d(2), end_date: d(2), reason: "Congé" }],
+    mission_templates: [],
+    attachments: [],
     settings: [{ id: "main", budget_monthly: 1500, reminder_hours: 24, due_soon_days: 2 }],
   };
 }

@@ -1,14 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { Db, Profile, Row, TableName } from "./types";
+import type { Attachment, Db, Profile, Row, TableName } from "./types";
+
+export const BUCKET = "pieces-jointes";
 
 export interface Store {
   db: Db;
   me: Profile;
-  insert: <T extends TableName>(table: T, row: Omit<Row<T>, "id">) => Row<T>;
-  update: <T extends TableName>(table: T, id: string, patch: Partial<Row<T>>) => void;
-  remove: (table: TableName, id: string) => void;
+  /** `ok` : message affiché seulement une fois l'enregistrement réellement réussi ; `after` : suite à exécuter ensuite. */
+  insert: <T extends TableName>(table: T, row: Omit<Row<T>, "id">, ok?: string, after?: () => void) => Row<T>;
+  update: <T extends TableName>(table: T, id: string, patch: Partial<Row<T>>, ok?: string) => void;
+  remove: (table: TableName, id: string, ok?: string) => void;
+  /** Envoie des fichiers dans l'espace sécurisé et les rattache à une mission. */
+  upload: (missionId: string, files: File[]) => Promise<boolean>;
+  removeFile: (a: Attachment) => void;
   /** Action contrôlée par la base (mouvement de stock, réception de commande). */
   rpc: (fn: "stock_move" | "receive_order", args: Record<string, unknown>) => Promise<boolean>;
   reload: () => void;
@@ -32,6 +38,7 @@ const api = supabase as unknown as {
 const TABLES: TableName[] = [
   "profiles", "poles", "missions", "objectives", "prospects", "contents", "material_requests", "orders", "stock_items",
   "stock_moves", "daily_reports", "notifications", "activity_log", "trainings", "bookings", "absences", "settings",
+  "mission_templates", "attachments",
 ];
 
 async function loadAll(): Promise<Db> {
@@ -41,7 +48,7 @@ async function loadAll(): Promise<Db> {
   const admins = new Set(((roles.data ?? []) as { user_id: string; role: string }[]).filter((r) => r.role === "admin").map((r) => r.user_id));
   const db = Object.fromEntries(TABLES.map((t, i) => [t, (tables[i]?.data ?? []) as unknown[]])) as unknown as Db;
   db.profiles = db.profiles
-    .map((p) => ({ ...p, email: "", is_admin: admins.has(p.id), weekly_hours: Number(p.weekly_hours), pole_ids: p.pole_ids ?? [] }))
+    .map((p) => ({ ...p, email: "", is_admin: admins.has(p.id), weekly_hours: Number(p.weekly_hours), pole_ids: p.pole_ids ?? [], modules: p.modules ?? [] }))
     .sort((a, b) => Number(b.is_admin) - Number(a.is_admin) || a.first_name.localeCompare(b.first_name));
   db.stock_moves.sort((a, b) => b.at.localeCompare(a.at));
   return db;
@@ -91,10 +98,14 @@ export function DataProvider({ userId, fallback, children }: { userId: string; f
   }, [reload]);
 
   const settle = useCallback(
-    (p: PromiseLike<Result>) =>
+    (p: PromiseLike<Result>, ok?: string, after?: () => void) =>
       Promise.resolve(p).then(
         (r) => {
           if (r.error) toast.error(r.error.message);
+          else {
+            if (ok) toast.success(ok);
+            after?.();
+          }
           reloadSoon();
           return !r.error;
         },
@@ -108,34 +119,60 @@ export function DataProvider({ userId, fallback, children }: { userId: string; f
   );
 
   const insert = useCallback(
-    <T extends TableName>(table: T, row: Omit<Row<T>, "id">): Row<T> => {
+    <T extends TableName>(table: T, row: Omit<Row<T>, "id">, ok?: string, after?: () => void): Row<T> => {
       const full = { ...row, id: crypto.randomUUID() } as Row<T>;
       setDb((d) => (d ? ({ ...d, [table]: [full, ...d[table]] } as Db) : d));
-      void settle(api.from(table).insert(strip(table, full as unknown as Record<string, unknown>)));
+      void settle(api.from(table).insert(strip(table, full as unknown as Record<string, unknown>)), ok, after);
       return full;
     },
     [settle],
   );
   const update = useCallback(
-    <T extends TableName>(table: T, id: string, patch: Partial<Row<T>>) => {
+    <T extends TableName>(table: T, id: string, patch: Partial<Row<T>>, ok?: string) => {
       setDb((d) => (d ? ({ ...d, [table]: (d[table] as Row<T>[]).map((r) => (r.id === id ? { ...r, ...patch } : r)) } as Db) : d));
-      void settle(api.from(table).update(strip(table, patch as Record<string, unknown>)).eq("id", id));
+      void settle(api.from(table).update(strip(table, patch as Record<string, unknown>)).eq("id", id), ok);
     },
     [settle],
   );
   const remove = useCallback(
-    (table: TableName, id: string) => {
+    (table: TableName, id: string, ok?: string) => {
       setDb((d) => (d ? ({ ...d, [table]: (d[table] as { id: string }[]).filter((r) => r.id !== id) } as Db) : d));
-      void settle(api.from(table).delete().eq("id", id));
+      void settle(api.from(table).delete().eq("id", id), ok);
     },
     [settle],
   );
   const rpc = useCallback((fn: "stock_move" | "receive_order", args: Record<string, unknown>) => settle(api.rpc(fn, args)), [settle]);
 
+  const upload = useCallback(
+    async (missionId: string, files: File[]) => {
+      let ok = true;
+      for (const f of files) {
+        const path = `missions/${missionId}/${crypto.randomUUID()}-${f.name.replace(/[^\w.-]+/g, "_")}`;
+        const up = await supabase.storage.from(BUCKET).upload(path, f, f.type ? { contentType: f.type } : {});
+        const saved = up.error ? null : await api.from("attachments").insert({ mission_id: missionId, path, name: f.name, mime: f.type, size: f.size, uploaded_by: userId });
+        if (up.error || saved?.error) {
+          console.error(up.error ?? saved?.error);
+          toast.error(`Le fichier « ${f.name} » n'a pas pu être enregistré.`);
+          ok = false;
+        }
+      }
+      reloadSoon();
+      return ok;
+    },
+    [reloadSoon, userId],
+  );
+  const removeFile = useCallback(
+    (a: Attachment) => {
+      void supabase.storage.from(BUCKET).remove([a.path]);
+      remove("attachments", a.id, "Pièce jointe retirée");
+    },
+    [remove],
+  );
+
   const me = db?.profiles.find((p) => p.id === userId);
   const value = useMemo<Store | null>(
-    () => (db && me?.active ? { db, me, insert, update, remove, rpc, reload } : null),
-    [db, me, insert, update, remove, rpc, reload],
+    () => (db && me?.active ? { db, me, insert, update, remove, rpc, reload, upload, removeFile } : null),
+    [db, me, insert, update, remove, rpc, reload, upload, removeFile],
   );
 
   if (!value) return <>{fallback(failed && !db ? "error" : !db ? "loading" : "inactive", reload)}</>;

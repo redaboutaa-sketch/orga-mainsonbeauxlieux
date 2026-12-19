@@ -29,7 +29,7 @@ function Receive({ order, onClose }: { order: Order; onClose: () => void }) {
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl">Réception — {order.supplier} {order.number}</DialogTitle>
+          <DialogTitle className="text-2xl">Réception — {order.supplier} {order.number}</DialogTitle>
           <DialogDescription>Le stock n'est mis à jour qu'avec les quantités réellement réceptionnées.</DialogDescription>
         </DialogHeader>
         <ul className="grid gap-2">
