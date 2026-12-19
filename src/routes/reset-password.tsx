@@ -39,9 +39,15 @@ function ResetPassword() {
     if (password.length < 8) return setError("Le mot de passe doit contenir au moins 8 caractères.");
     if (password !== confirm) return setError("Les deux mots de passe ne sont pas identiques.");
     setBusy(true);
-    const { error: err } = await supabase.auth.updateUser({ password });
+    const { data: updated, error: err } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (err) return setError(/pwned|weak|compromis/i.test(err.message) ? "Ce mot de passe est trop courant ou a déjà fuité. Choisissez-en un autre." : "Le mot de passe n'a pas pu être enregistré. Redemandez un lien.");
+    const { data: profile, error: profileError } = await supabase.from("profiles").select("access_approved").eq("id", updated.user!.id).single();
+    if (profileError) return setError("Mot de passe enregistré, mais votre accès n’a pas pu être vérifié. Réessayez.");
+    if (!profile.access_approved) {
+      const { error: requestError } = await supabase.rpc("request_access");
+      if (requestError) return setError("Mot de passe enregistré, mais la demande n’a pas pu être envoyée. Réessayez.");
+    }
     await navigate({ to: "/tableau-de-bord", replace: true });
   };
 
@@ -65,7 +71,7 @@ function ResetPassword() {
             <input type="password" required autoComplete="new-password" className="field" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
           </label>
           {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
-          <Button type="submit" disabled={busy}>Enregistrer et accéder à mon espace</Button>
+          <Button type="submit" disabled={busy}>Enregistrer mon mot de passe</Button>
         </form>
       )}
     </AuthCard>

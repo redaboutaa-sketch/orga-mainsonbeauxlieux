@@ -21,6 +21,8 @@ export interface Profile {
   email: string;
   is_admin: boolean;
   active: boolean;
+  access_approved: boolean;
+  access_requested_at: string | null;
   schedule: string;
   weekly_hours: number;
   work_days: number[];

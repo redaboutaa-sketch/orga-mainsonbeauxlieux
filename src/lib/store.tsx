@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { PendingAccess } from "@/components/pending-access";
 import type { Attachment, Db, Profile, Row, TableName } from "./types";
 
 export const BUCKET = "pieces-jointes";
@@ -67,11 +68,23 @@ const Ctx = createContext<Store | null>(null);
 
 export function DataProvider({ userId, fallback, children }: { userId: string; fallback: (state: "loading" | "inactive" | "error", retry: () => void) => ReactNode; children: ReactNode }) {
   const [db, setDb] = useState<Db | null>(null);
+  const [pending, setPending] = useState<{ requested: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const reload = useCallback(() => {
-    loadAll()
+    Promise.resolve(supabase.from("profiles").select("active, access_approved, access_requested_at").eq("id", userId).single())
+      .then(async ({ data, error }) => {
+        if (error) throw error;
+        if (data.active && !data.access_approved) {
+          setPending({ requested: !!data.access_requested_at });
+          setDb(null);
+          setFailed(false);
+          return null;
+        }
+        setPending(null);
+        return loadAll();
+      })
       .then((d) => {
         setDb(d);
         setFailed(false);
@@ -80,7 +93,7 @@ export function DataProvider({ userId, fallback, children }: { userId: string; f
         console.error(e);
         setFailed(true);
       });
-  }, []);
+  }, [userId]);
   const reloadSoon = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(reload, 250);
@@ -175,6 +188,7 @@ export function DataProvider({ userId, fallback, children }: { userId: string; f
     [db, me, insert, update, remove, rpc, reload, upload, removeFile],
   );
 
+  if (pending) return <PendingAccess requested={pending.requested} refresh={reload} />;
   if (!value) return <>{fallback(failed && !db ? "error" : !db ? "loading" : "inactive", reload)}</>;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -52,3 +52,12 @@ export const setMemberRole = createServerFn({ method: "POST" })
     if (error) return { ok: false as const, error: "Le changement de droits a échoué." };
     return { ok: true as const };
   });
+
+export const approveMemberAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ user_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("approve_member_access", { _user: data.user_id });
+    if (error) return { ok: false as const, error: "La demande n’a pas pu être validée. Vérifiez qu’elle est toujours en attente." };
+    return { ok: true as const };
+  });

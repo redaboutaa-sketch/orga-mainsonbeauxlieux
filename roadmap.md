@@ -1,6 +1,7 @@
 # Feuille de route
 
 ## Fait
+- [x] Invitations : création du mot de passe, demande d’accès, validation dans Équipe ; données bloquées avant validation
 - [x] Écrans principaux, logo officiel, comptes, invitations, droits, enregistrement durable
 - [x] Exports PDF et Excel (statistiques, dépenses de matériel)
 - [x] Deux menus (collaborateur / direction), sous-menus repliables, barre du bas sur téléphone

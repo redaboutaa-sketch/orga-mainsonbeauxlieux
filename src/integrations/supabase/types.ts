@@ -655,6 +655,8 @@ export type Database = {
       }
       profiles: {
         Row: {
+          access_approved: boolean
+          access_requested_at: string | null
           active: boolean
           created_at: string
           first_name: string
@@ -668,6 +670,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          access_approved?: boolean
+          access_requested_at?: string | null
           active?: boolean
           created_at?: string
           first_name?: string
@@ -680,6 +684,8 @@ export type Database = {
           work_days?: number[]
         }
         Update: {
+          access_approved?: boolean
+          access_requested_at?: string | null
           active?: boolean
           created_at?: string
           first_name?: string
@@ -952,6 +958,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      approve_member_access: { Args: { _user: string }; Returns: undefined }
       can_use: { Args: { _module: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -972,6 +979,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      request_access: { Args: Record<PropertyKey, never>; Returns: undefined }
       stock_move: {
         Args: { _item: string; _kind: string; _note: string; _qty: number }
         Returns: undefined
