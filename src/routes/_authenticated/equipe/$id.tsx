@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CheckCircle2, Hourglass, ListChecks, Plus, Trash2 } from "lucide-react";
 import { Avatar, Bar, Empty, FormDialog, PageHeader, Panel, Stat } from "@/components/common";
 import { MissionList } from "@/components/missions";
 import { Button } from "@/components/ui/button";
@@ -35,10 +35,10 @@ function Person() {
         <PageHeader title={p.first_name} subtitle={`${p.job_title} · ${p.schedule} · ${p.weekly_hours} h par semaine`} />
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Missions attribuées" value={st.total} />
-        <Stat label="En attente de validation" value={st.en_attente} tone="blue" />
-        <Stat label="Validées" value={st.validee} tone="green" />
-        <Stat label="En retard" value={st.late} tone="red" />
+        <Stat label="Missions attribuées" value={st.total} icon={ListChecks} />
+        <Stat label="En attente de validation" value={st.en_attente} icon={Hourglass} tone="blue" />
+        <Stat label="Validées" value={st.validee} icon={CheckCircle2} tone="green" />
+        <Stat label="En retard" value={st.late} icon={AlertTriangle} tone="red" />
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Panel title="Missions"><MissionList missions={missions} empty="Aucune mission attribuée." /></Panel>
