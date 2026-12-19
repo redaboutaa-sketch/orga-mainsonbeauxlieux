@@ -1,12 +1,24 @@
 # Feuille de route
 
-- [x] Écrans principaux avec données d'exemple (16 onglets)
-- [x] Logo officiel intégré (menu, icône du navigateur)
-- [x] Comptes, connexion, invitations, droits
-- [x] Enregistrement durable des données
-- [ ] Relier le projet existant « Formation esthétique près de Lille … | Maison Beaux Lieux » — introuvable dans cet espace de travail ; attend le lien du projet ou son partage
-- [ ] E-mails à Nasser et Clothilde (soumissions, demandes, comptes rendus) — attend le choix d'un nom de domaine pour l'expéditeur ; les notifications internes fonctionnent déjà
-- [ ] Pièces jointes (photos, vidéos, PDF) sur les missions et demandes — seuls les liens sont possibles pour l'instant
+## Fait
+- [x] Écrans principaux, logo officiel, comptes, invitations, droits, enregistrement durable
 - [x] Exports PDF et Excel (statistiques, dépenses de matériel)
-- [ ] Inviter Clothilde et les cinq collaborateurs depuis l'onglet Équipe — attend leurs adresses e-mail (à faire par Nasser)
+- [x] Deux menus (collaborateur / direction), sous-menus repliables, barre du bas sur téléphone
+- [x] Tableaux de bord collaborateur (cartes, quatre raccourcis) et direction (indicateurs cliquables, filtres)
+- [x] Nouvelle mission en quatre champs, options avancées, attribution à plusieurs personnes, bibliothèque de 13 modèles
+- [x] Statut « Annulée », bouton « Terminer et soumettre », commentaire complémentaire
+- [x] Pièces jointes sur les missions (photos, vidéos, PDF, Word, Excel) dans un espace sécurisé
+- [x] Validations en trois sections (missions, matériel, historique)
+- [x] Demande de matériel simplifiée et suivi par étapes ; demandeur prévenu à la commande et à la réception
+- [x] Accès aux activités réglable par collaborateur (onglet Équipe)
+- [x] Police Nunito et couleurs de sens (vert, orange, rouge, bleu)
+
+## À faire
+- [ ] Vérifier dans l'application le parcours complet (soumission avec pièce jointe, validations, annulation, modèles, matériel, téléphone) — l'essai automatique s'est arrêté après le menu et le formulaire rapide ; script prêt dans /tmp/browser/optim (remplacer get_by_text("Options avancées") par exact=True)
+- [ ] E-mails automatiques (attribution, soumission, validation, correction, refus, retard, matériel) — attend le choix d'un nom de domaine pour l'expéditeur
+- [ ] Relance automatique après 24 h, alerte de mission en retard, récapitulatif quotidien pour Nasser et Clothilde, préférences et horaires de notification
+- [ ] Lien direct des notifications vers la mission ou la demande précise (aujourd'hui : vers la page)
+- [ ] Photo jointe à une demande de matériel (aujourd'hui : lien fournisseur)
+- [ ] Inviter Marie, Albane, Lily et Mountaz depuis l'onglet Équipe — attend leurs adresses e-mail
+- [ ] Relier le projet « Formation esthétique près de Lille … » — attend son lien
 - [ ] Publier l'application pour que l'équipe y accède

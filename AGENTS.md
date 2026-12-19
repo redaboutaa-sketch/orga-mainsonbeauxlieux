@@ -36,3 +36,6 @@ use the editor.
 - **Données** : `src/lib/store.tsx` charge les tables via le client navigateur (RLS) et expose `insert/update/remove/rpc` ; les pages lisent `useData()`. Les opérations privilégiées (invitations, rôles) passent par `src/lib/team.functions.ts`.
 - **Pages protégées** sous `src/routes/_authenticated/` ; comptes créés uniquement sur invitation (inscription publique désactivée).
 - **Fonctions pures et testées** dans `src/lib/rules.ts` (tests : `src/test/rules.test.ts`, jeu fictif `src/test/fixtures.ts`). Aucune donnée fictive dans l'application.
+- **Pièces jointes** : fichiers dans un espace de stockage privé, rattachés par la table `attachments` et lus par liens signés temporaires (`upload`/`removeFile` du store). Pourquoi : jamais d'adresse publique pour un document interne.
+- **Accès par activité** : `profiles.modules` + fonction `can_use()` dans des règles restrictives de la base ; le menu (`menuFor`) ne fait que refléter ces droits.
+- **Confirmations** : passer le message à `insert/update/remove` du store, qui ne l'affiche qu'après succès de l'enregistrement.
