@@ -33,7 +33,7 @@ function Templates() {
           {list.map((t) => (
             <li key={t.id} className="panel flex flex-col gap-3 p-4">
               <div className="min-w-0">
-                <h2 className="text-lg font-bold">{t.title}</h2>
+                <h2 className="text-lg font-semibold">{t.title}</h2>
                 {t.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{t.description}</p>}
               </div>
               <div className="flex flex-wrap gap-1.5">

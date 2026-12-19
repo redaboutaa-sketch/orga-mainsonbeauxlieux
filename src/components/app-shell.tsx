@@ -86,8 +86,8 @@ function useCounts() {
   };
 }
 
-const itemClass = "flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground";
-const activeClass = "bg-sidebar-primary !text-sidebar-primary-foreground font-bold hover:bg-sidebar-primary";
+const itemClass = "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground";
+const activeClass = "bg-sidebar-primary !text-sidebar-primary-foreground font-semibold shadow-sm hover:bg-sidebar-primary hover:!text-sidebar-primary-foreground";
 
 function NavLink({ item, onNavigate }: { item: Item; onNavigate?: (() => void) | undefined }) {
   const { me } = useData();
@@ -136,7 +136,7 @@ function UserBox({ children, onNavigate }: { children?: ReactNode; onNavigate?: 
   return (
     <div className="mt-auto border-t border-sidebar-border pt-4">
       <Link to="/parametres" onClick={onNavigate} className="flex items-center gap-3 rounded-xl p-1 hover:bg-sidebar-accent" aria-label="Mon compte">
-        <Avatar name={me.first_name} className="bg-sidebar-accent text-sidebar-foreground" />
+        <Avatar name={me.first_name} className="bg-card" />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-sidebar-foreground">{me.first_name}</p>
           <p className="truncate text-xs text-sidebar-foreground/70">{me.job_title || "Mon compte"}</p>
@@ -161,7 +161,7 @@ function BottomNav() {
   return (
     <nav aria-label="Raccourcis" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
       {items.map((i) => (
-        <Link key={i.to} to={i.to} className="relative flex flex-col items-center gap-0.5 px-1 py-2 text-[0.68rem] text-muted-foreground" activeProps={{ className: "!text-foreground font-bold" }}>
+        <Link key={i.to} to={i.to} className="relative flex flex-col items-center gap-0.5 px-1 py-2 text-[0.68rem] text-muted-foreground" activeProps={{ className: "!text-gold-dark font-bold" }}>
           <span className="relative">
             <i.icon className="size-5" />
             {!!i.count && <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-st-red px-1 text-center text-[0.6rem] font-semibold text-destructive-foreground">{i.count}</span>}
@@ -178,7 +178,7 @@ export function AppShell({ children, userSlot, banner }: { children: ReactNode; 
   const { unread } = useCounts();
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] print:block">
-      <aside className="sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto bg-sidebar p-4 lg:flex print:hidden">
+      <aside className="sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto border-r border-sidebar-border bg-sidebar p-4 lg:flex print:hidden">
         <img src={logo} alt="Maison Beaux Lieux" width={1196} height={938} fetchPriority="high" className="mx-auto h-28 w-auto" />
         <NavList />
         <UserBox>{userSlot}</UserBox>
@@ -197,7 +197,7 @@ export function AppShell({ children, userSlot, banner }: { children: ReactNode; 
             </SheetContent>
           </Sheet>
           <img src={mono} alt="" width={512} height={512} className="size-9 lg:hidden" />
-          <p className="min-w-0 flex-1 truncate text-lg font-bold lg:text-xl">Maison Beaux Lieux</p>
+          <p className="min-w-0 flex-1 truncate font-display text-lg font-medium lg:text-xl">Maison Beaux Lieux</p>
           <NewMissionButton compact />
           <Link to="/notifications" className="relative rounded-xl border bg-card p-2" aria-label={`Notifications, ${unread} non lue(s)`}>
             <Bell className="size-5" />

@@ -70,10 +70,12 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-ivory: var(--ivory);
   --color-cream: var(--cream);
-  --color-beige: var(--beige);
-  --color-taupe: var(--taupe);
-  --color-brown: var(--brown);
+  --color-sand: var(--sand);
+  --color-gold: var(--gold);
+  --color-gold-dark: var(--gold-dark);
+  --color-ink: var(--ink);
   --color-st-gray: var(--st-gray);
   --color-st-orange: var(--st-orange);
   --color-st-blue: var(--st-blue);
@@ -81,57 +83,64 @@
   --color-st-yellow: var(--st-yellow);
   --color-st-red: var(--st-red);
   --color-st-violet: var(--st-violet);
-  --font-display: "Nunito", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", ui-serif, Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --radius: 1rem;
-  /* Palette du logo officiel : blanc cassé, dorés et anthracite chaud. */
-  --cream: oklch(0.9771 0.0074 80.72);
-  --beige: oklch(0.8759 0.0795 82.76);
-  --taupe: oklch(0.7511 0.0789 76.47);
-  --brown: oklch(0.3578 0.008 75.3);
-  --background: var(--cream);
-  --foreground: var(--brown);
+  --radius: 0.75rem;
+  /* Palette relevée sur maisonbeauxlieux.com : ivoire, crème, sable, doré et brun encre. */
+  --ivory: oklch(0.9801 0.0074 80.72); /* #FBF8F3 fond */
+  --cream: oklch(0.9543 0.0136 78.26); /* #F5EFE6 menu, pastilles */
+  --blush: oklch(0.94 0.018 64.93); /* #F4E9DF survol */
+  --sand: oklch(0.9 0.0241 73.59); /* #E8DCCD */
+  --line: oklch(0.882 0.0271 74.74); /* #E3D6C5 bordures */
+  --gold: oklch(0.6409 0.0853 78.07); /* #A9864E boutons */
+  --gold-dark: oklch(0.545 0.0805 77.87); /* #8A6A36 texte doré */
+  --ink: oklch(0.268 0.0142 48.17); /* #2C2420 titres */
+  --body: oklch(0.4301 0.0309 59.23); /* #5D4C3F texte */
+  --taupe: oklch(0.5379 0.0342 62.1); /* #7D6A5A texte secondaire */
+  --background: var(--ivory);
+  --foreground: var(--ink);
   --card: oklch(1 0 0);
-  --card-foreground: var(--brown);
+  --card-foreground: var(--ink);
   --popover: oklch(1 0 0);
-  --popover-foreground: var(--brown);
-  --primary: var(--brown);
-  --primary-foreground: var(--cream);
-  --secondary: var(--beige);
-  --secondary-foreground: var(--brown);
-  --muted: color-mix(in oklab, var(--beige) 35%, var(--cream));
-  --muted-foreground: oklch(0.5388 0.002 67.78);
-  --accent: var(--beige);
-  --accent-foreground: var(--brown);
-  --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(0.985 0.005 80);
-  --border: color-mix(in oklab, var(--taupe) 35%, var(--cream));
-  --input: color-mix(in oklab, var(--taupe) 50%, var(--cream));
-  --ring: var(--taupe);
-  --chart-1: var(--brown);
-  --chart-2: var(--taupe);
-  --chart-3: oklch(0.62 0.1 150);
-  --chart-4: oklch(0.806 0.0868 77.61);
-  --chart-5: oklch(0.58 0.11 250);
-  --sidebar: var(--brown);
-  --sidebar-foreground: var(--cream);
-  --sidebar-primary: var(--beige);
-  --sidebar-primary-foreground: var(--brown);
-  --sidebar-accent: color-mix(in oklab, var(--cream) 14%, var(--brown));
-  --sidebar-accent-foreground: var(--cream);
-  --sidebar-border: color-mix(in oklab, var(--cream) 18%, var(--brown));
-  --sidebar-ring: var(--beige);
-  --st-gray: oklch(0.5 0.01 60);
-  --st-orange: oklch(0.6 0.16 50);
-  --st-blue: oklch(0.5 0.14 250);
-  --st-green: oklch(0.5 0.12 150);
-  --st-yellow: oklch(0.56 0.12 90);
-  --st-red: oklch(0.52 0.2 27);
-  --st-violet: oklch(0.5 0.17 300);
-  --shadow-soft: 0 1px 2px color-mix(in oklab, var(--brown) 6%, transparent), 0 8px 24px -12px color-mix(in oklab, var(--brown) 22%, transparent);
+  --popover-foreground: var(--ink);
+  --primary: var(--gold);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: var(--sand);
+  --secondary-foreground: var(--ink);
+  --muted: var(--cream);
+  --muted-foreground: var(--taupe);
+  --accent: var(--blush);
+  --accent-foreground: var(--ink);
+  --destructive: oklch(0.55 0.17 27);
+  --destructive-foreground: oklch(0.99 0.005 80);
+  --border: var(--line);
+  --input: color-mix(in oklab, var(--taupe) 22%, var(--line));
+  --ring: var(--gold);
+  --chart-1: var(--gold);
+  --chart-2: var(--sand);
+  --chart-3: oklch(0.6 0.09 150);
+  --chart-4: var(--gold-dark);
+  --chart-5: oklch(0.58 0.09 250);
+  --sidebar: var(--cream);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--gold);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: var(--sand);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--gold);
+  /* Couleurs de sens, en nuances douces mais lisibles. */
+  --st-gray: oklch(0.5 0.015 60);
+  --st-orange: oklch(0.58 0.14 50);
+  --st-blue: oklch(0.5 0.11 250);
+  --st-green: oklch(0.5 0.1 150);
+  --st-yellow: oklch(0.55 0.11 85);
+  --st-red: oklch(0.52 0.17 27);
+  --st-violet: oklch(0.5 0.13 300);
+  --shadow-soft: 0 1px 2px color-mix(in oklab, var(--ink) 5%, transparent), 0 6px 18px -12px color-mix(in oklab, var(--ink) 18%, transparent);
 }
 
 @layer base {
@@ -149,12 +158,13 @@
   h2,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.005em;
   }
 }
 
 @utility panel {
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   border: 1px solid var(--color-border);
   background-color: var(--color-card);
   box-shadow: var(--shadow-soft);

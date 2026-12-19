@@ -16,7 +16,7 @@ const TONES: Record<Tone, string> = {
   yellow: "bg-st-yellow/18 text-st-yellow",
   red: "bg-st-red/12 text-st-red",
   violet: "bg-st-violet/12 text-st-violet",
-  brown: "bg-secondary text-secondary-foreground",
+  brown: "bg-accent text-gold-dark",
 };
 const DOTS: Record<Tone, string> = {
   gray: "bg-st-gray",
@@ -26,7 +26,7 @@ const DOTS: Record<Tone, string> = {
   yellow: "bg-st-yellow",
   red: "bg-st-red",
   violet: "bg-st-violet",
-  brown: "bg-brown",
+  brown: "bg-gold",
 };
 
 export function Pill({ tone, children, dot = true }: { tone: Tone; children: ReactNode; dot?: boolean }) {
@@ -54,7 +54,7 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{title}</h1>
+        <h1 className="text-3xl font-medium sm:text-4xl">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2 print:hidden">{children}</div>}
@@ -63,17 +63,17 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
 }
 export function Stat({ label, value, hint, icon: Icon, tone }: { label: string; value: ReactNode; hint?: string | undefined; icon?: LucideIcon | undefined; tone?: Tone | undefined }) {
   return (
-    <div className="panel flex items-start justify-between gap-3 p-4">
-      <div className="min-w-0">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
-        {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
-      </div>
+    <div className="panel flex h-full flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
       {Icon && (
-        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", TONES[tone ?? "brown"])}>
-          <Icon className="size-4" />
+        <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-2xl", TONES[tone ?? "brown"])}>
+          <Icon className="size-5" />
         </span>
       )}
+      <div className="min-w-0">
+        <p className="text-2xl font-bold leading-none tabular-nums sm:text-3xl">{value}</p>
+        <p className="mt-1.5 text-sm font-medium leading-snug text-muted-foreground">{label}</p>
+        {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+      </div>
     </div>
   );
 }
@@ -90,7 +90,7 @@ export function Panel({ title, action, children, className }: { title?: string |
     <section className={cn("panel p-5", className)}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          {title && <h2 className="text-lg font-bold">{title}</h2>}
+          {title && <h2 className="text-lg font-semibold">{title}</h2>}
           {action}
         </div>
       )}
@@ -103,7 +103,7 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 export function Avatar({ name, className }: { name: string; className?: string | undefined }) {
   return (
-    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-semibold text-secondary-foreground", className)}>
+    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-lg font-semibold text-gold-dark ring-1 ring-gold/30", className)}>
       {name.slice(0, 1).toUpperCase()}
     </span>
   );
@@ -197,7 +197,7 @@ export function FormDialog({ open, onOpenChange, title, description, fields, ini
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="text-2xl">{title}</DialogTitle>
+          <DialogTitle className="font-display text-2xl font-medium">{title}</DialogTitle>
           <DialogDescription>{description ?? "Les champs marqués d'un astérisque sont obligatoires."}</DialogDescription>
         </DialogHeader>
         <form
@@ -245,7 +245,7 @@ export function DataTable<T extends { id: string }>({ rows, cols, empty, onRow }
     <div className="panel overflow-x-auto">
       <table className="w-full min-w-[40rem] text-sm">
         <thead>
-          <tr className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
+          <tr className="border-b bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
             {cols.map((c) => (
               <th key={c.h} scope="col" className={cn("px-4 py-3 font-medium", c.right && "text-right")}>
                 {c.h}

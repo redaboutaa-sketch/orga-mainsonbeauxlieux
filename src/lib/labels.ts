@@ -12,10 +12,10 @@ export type Tone = "gray" | "orange" | "blue" | "green" | "yellow" | "red" | "vi
 
 export const MISSION_STATUS: Record<MissionStatus, { label: string; tone: Tone }> = {
   a_faire: { label: "À faire", tone: "gray" },
-  en_cours: { label: "En cours", tone: "brown" },
+  en_cours: { label: "En cours", tone: "orange" },
   en_attente: { label: "Soumise pour validation", tone: "blue" },
   validee: { label: "Validée", tone: "green" },
-  a_corriger: { label: "À corriger", tone: "orange" },
+  a_corriger: { label: "À corriger", tone: "yellow" },
   refusee: { label: "Refusée", tone: "red" },
   bloquee: { label: "Bloquée", tone: "violet" },
   annulee: { label: "Annulée", tone: "gray" },

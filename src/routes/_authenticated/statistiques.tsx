@@ -91,7 +91,7 @@ function Stats() {
               <Legend />
               <Bar dataKey="Validées" stackId="a" fill="var(--st-green)" />
               <Bar dataKey="En attente" stackId="a" fill="var(--st-blue)" />
-              <Bar dataKey="Autres" stackId="a" fill="var(--taupe)" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="Autres" stackId="a" fill="var(--sand)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

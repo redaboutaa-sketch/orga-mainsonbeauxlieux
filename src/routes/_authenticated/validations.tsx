@@ -65,7 +65,7 @@ function Validations() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{name(m.submitted_by)} · {db.poles.find((x) => x.id === m.pole_id)?.name ?? "Sans service"}</p>
-                      <h2 className="text-xl font-bold">{m.title}</h2>
+                      <h2 className="text-xl font-semibold">{m.title}</h2>
                       <p className="text-sm text-muted-foreground">
                         Soumise le {fmtDateTime(m.submitted_at)} · il y a {elapsed(m.submitted_at)}
                         {m.time_spent_minutes ? ` · temps consacré ${hours(m.time_spent_minutes)}` : ""}
@@ -96,7 +96,7 @@ function Validations() {
           )}
           {mine.length > 0 && (
             <section className="mt-6">
-              <h2 className="mb-2 text-lg font-bold">Vos missions en attente de l'autre administrateur</h2>
+              <h2 className="mb-2 text-lg font-semibold">Vos missions en attente de l'autre administrateur</h2>
               <ul className="grid gap-2 text-sm">
                 {mine.map((m) => <li key={m.id} className="rounded-xl bg-muted px-3 py-2">{m.title} — soumise le {fmtDateTime(m.submitted_at)}</li>)}
               </ul>
@@ -112,7 +112,7 @@ function Validations() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{name(r.requester_id)}{r.activity && ` · ${r.activity}`}</p>
-                  <h2 className="text-xl font-bold">{r.reason}</h2>
+                  <h2 className="text-xl font-semibold">{r.reason}</h2>
                   <p className="text-sm text-muted-foreground">Envoyée le {fmtDateTime(r.created_at)} · il y a {elapsed(r.created_at)}</p>
                 </div>
                 <span className="flex flex-wrap gap-1.5">

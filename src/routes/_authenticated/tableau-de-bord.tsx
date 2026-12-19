@@ -35,7 +35,7 @@ function PersonCard({ p, missions }: { p: Profile; missions: Mission[] }) {
       <div className="flex items-center gap-3">
         <Avatar name={p.first_name} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-bold">{p.first_name}</p>
+          <p className="truncate font-display text-xl font-medium">{p.first_name}</p>
           <p className="truncate text-xs text-muted-foreground">{p.job_title}{isAbsent(db, p.id, today) && " · absent(e) aujourd'hui"}</p>
         </div>
         {st.late > 0 && (
@@ -46,7 +46,7 @@ function PersonCard({ p, missions }: { p: Profile; missions: Mission[] }) {
       </div>
       <dl className="mt-3 grid grid-cols-4 gap-2 text-center">
         {[["Attribuées", st.total], ["Réalisées", done], ["Validées", st.validee], ["Restantes", st.total - done - st.refusee]].map(([l, v]) => (
-          <div key={l} className="rounded-xl bg-muted px-1 py-2">
+          <div key={l} className="rounded-xl border bg-muted/60 px-1 py-2">
             <dd className="text-lg font-bold tabular-nums">{v}</dd>
             <dt className="text-[0.65rem] text-muted-foreground">{l}</dt>
           </div>
@@ -83,7 +83,7 @@ function AdminDashboard() {
   const stale = db.missions.filter((m) => m.status === "en_attente" && m.assignee_id !== me.id && m.submitted_by !== me.id && m.submitted_at && Date.now() - new Date(m.submitted_at).getTime() > hoursLimit * 3600_000);
   const who = s.qui ?? "tous";
   const requests = db.material_requests.filter((r) => r.status === "en_attente").length;
-  const card = "block rounded-[1.25rem] transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-ring";
+  const card = "block rounded-2xl transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-ring";
   return (
     <>
       <PageHeader title={`Bonjour ${me.first_name}`} subtitle={fmtDate(today, "EEEE d MMMM yyyy")}>
@@ -107,7 +107,7 @@ function AdminDashboard() {
         <Link className={card} to="/objectifs"><Stat label="Objectifs réalisés" value={`${objectives} / ${db.objectives.length}`} icon={Target} tone="green" /></Link>
         <Link className={card} to="/commandes"><Stat label="Budget matériel engagé" value={euro(budget.engaged)} hint={`sur ${euro(budget.planned)} ce mois-ci`} icon={Wallet} /></Link>
       </div>
-      <h2 className="mb-3 mt-8 text-xl font-bold">L'équipe</h2>
+      <h2 className="mb-3 mt-8 text-xl font-semibold">L'équipe</h2>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {db.profiles.filter((p) => p.active && (!s.qui || p.id === s.qui) && (!s.pole || p.pole_ids.includes(s.pole))).map((p) => <PersonCard key={p.id} p={p} missions={missions} />)}
       </div>
@@ -116,7 +116,7 @@ function AdminDashboard() {
 }
 
 function Shortcut({ icon: Icon, label, tone, children }: { icon: LucideIcon; label: string; tone: Tone; children: (inner: ReactNode, className: string) => ReactNode }) {
-  const tones: Partial<Record<Tone, string>> = { green: "bg-st-green/14 text-st-green", blue: "bg-st-blue/12 text-st-blue", brown: "bg-secondary text-secondary-foreground", orange: "bg-st-orange/14 text-st-orange" };
+  const tones: Partial<Record<Tone, string>> = { green: "bg-st-green/14 text-st-green", blue: "bg-st-blue/12 text-st-blue", brown: "bg-accent text-gold-dark", orange: "bg-st-orange/14 text-st-orange" };
   return children(
     <>
       <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${tones[tone] ?? ""}`}><Icon className="size-5" /></span>
@@ -161,7 +161,7 @@ function CollabDashboard() {
         <div className="grid content-start gap-6">
           {sections.filter((x) => x.always || x.list.length > 0).map((x) => (
             <section key={x.title}>
-              <h2 className="mb-2 text-lg font-bold">{x.title} <span className="text-sm font-medium text-muted-foreground">({x.list.length})</span></h2>
+              <h2 className="mb-2 text-lg font-semibold">{x.title} <span className="text-sm font-medium text-muted-foreground">({x.list.length})</span></h2>
               <MissionList missions={x.list} empty="Rien de prévu pour aujourd'hui." />
             </section>
           ))}
