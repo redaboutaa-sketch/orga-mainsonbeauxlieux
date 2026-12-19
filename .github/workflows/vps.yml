@@ -1,0 +1,141 @@
+# CI/CD de l'hébergement autonome (VPS) — https://orga.maisonbeauxlieux.com
+# N'affecte pas Lovable : Lovable continue de construire et publier de son côté.
+#
+#  PR / push      : installation figée (bun.lock) -> TypeScript -> ESLint (hors formatage) -> tests Node 22
+#                   -> build NITRO_PRESET=node-server -> image Docker versionnée -> analyse de sécurité (Trivy)
+#  push sur main  : + déploiement, APRÈS APPROBATION MANUELLE (environnement GitHub « production »)
+#  manuel         : workflow_dispatch (déploiement d'un commit de main)
+#
+# Accès VPS : clé SSH dédiée (secret VPS_SSH_KEY de l'environnement « production ») pour l'utilisateur
+# orga-deploy, limitée côté serveur à une commande forcée (ci-gate.sh : deploy <sha> | rollback | status | health).
+# Pas de groupe docker, pas de shell, pas de root global. Empreinte du serveur épinglée (VPS_KNOWN_HOSTS).
+name: VPS
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vps-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Vérifications (types, lint, tests, build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version: 1.3.14 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - name: Installation reproductible (bun.lock figé)
+        run: bun install --frozen-lockfile
+      - name: TypeScript
+        run: node node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+      - name: ESLint (hors erreurs de formatage historiques)
+        run: node node_modules/eslint/bin/eslint.js . --rule 'prettier/prettier:off'
+      - name: Tests (Node 22)
+        run: node node_modules/vitest/vitest.mjs run
+      - name: Build NITRO_PRESET=node-server
+        env: { NITRO_PRESET: node-server }
+        run: |
+          bun run build   # lit les valeurs PUBLIQUES VITE_* du .env du dépôt
+          test -f .output/server/index.mjs
+          grep -q '"preset": "node-server"' .output/nitro.json
+          if grep -rq '/__l5e/' .output/public; then echo "::warning::Le build référence encore le CDN Lovable (/__l5e)"; fi
+
+  image:
+    name: Image Docker + analyse de sécurité
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build de l'image orga-maisonbeauxlieux:<sha12>
+        run: |
+          set -a; . ./.env; set +a   # valeurs publiques uniquement (URL, clé publishable, id projet)
+          TAG=${GITHUB_SHA::12}
+          docker buildx build --load -f deploy/vps/Dockerfile \
+            --build-arg VITE_SUPABASE_URL --build-arg VITE_SUPABASE_PUBLISHABLE_KEY \
+            --build-arg VITE_SUPABASE_PROJECT_ID --build-arg GIT_SHA="$GITHUB_SHA" \
+            -t "orga-maisonbeauxlieux:$TAG" .
+          echo "IMAGE=orga-maisonbeauxlieux:$TAG" >> "$GITHUB_ENV"
+      - name: Aucun secret dans l'image ni dans le bundle navigateur
+        run: |
+          id=$(docker create "$IMAGE")
+          docker cp "$id:/app/.output" ./out >/dev/null && docker rm "$id" >/dev/null
+          if grep -rEl 'sb_secret_[A-Za-z0-9_-]{20,}|"role":"service_role"' out; then echo "::error::secret détecté"; exit 1; fi
+          if find out -name '.env*' | grep -q .; then echo "::error::fichier .env dans l'image"; exit 1; fi
+      - name: Trivy — vulnérabilités de l'image (bloquant si CRITICAL corrigeable)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Trivy — dépendances et secrets du dépôt (informatif)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+
+  deploy:
+    name: Déploiement VPS (approbation requise)
+    needs: image
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://orga.maisonbeauxlieux.com
+    concurrency:
+      group: vps-production
+      cancel-in-progress: false
+    env:
+      VPS: orga-deploy@76.13.44.177
+    steps:
+      - name: Clé SSH dédiée et empreinte du serveur
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host vps\n  HostName 76.13.44.177\n  User orga-deploy\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  BatchMode yes\n  ServerAliveInterval 30\n' > ~/.ssh/config
+      - name: Déploiement (deploy.sh sur le VPS — rollback automatique si la santé échoue)
+        run: |
+          # shellcheck disable=SC2029 # expansion voulue côté runner : le SHA est validé côté VPS par ci-gate.sh
+          ssh vps deploy "$GITHUB_SHA"
+      - name: Contrôle externe HTTPS
+        id: health
+        run: |
+          for _ in $(seq 1 12); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://orga.maisonbeauxlieux.com/auth || true)
+            [ "$code" = 200 ] && { echo "HTTPS OK"; exit 0; }
+            sleep 5
+          done
+          echo "::error::https://orga.maisonbeauxlieux.com/auth -> $code"; exit 1
+      - name: Rollback si le contrôle externe échoue
+        if: failure() && steps.health.outcome == 'failure'
+        run: ssh vps rollback
+      - name: État
+        if: always()
+        run: ssh vps status || true
+      - name: Nettoyage de la clé
+        if: always()
+        run: rm -f ~/.ssh/id_deploy
