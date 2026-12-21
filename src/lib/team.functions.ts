@@ -94,3 +94,27 @@ export const resendInvite = createServerFn({ method: "POST" })
     }
     return { ok: true as const, email };
   });
+
+/** Corrige l'adresse d'une personne invitée qui n'a pas encore choisi son mot de passe, puis lui envoie son lien. */
+export const fixInviteEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ user_id: z.string().uuid(), email: z.string().trim().toLowerCase().email().max(255) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("is_admin");
+    if (!isAdmin) return { ok: false as const, error: "Réservé aux administrateurs." };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profile } = await supabaseAdmin.from("profiles").select("active, access_approved, access_requested_at").eq("id", data.user_id).single();
+    if (!profile || !profile.active || profile.access_approved || profile.access_requested_at) return { ok: false as const, error: "Cette personne a déjà terminé son inscription : son adresse ne peut plus être corrigée ici." };
+    const { error: changeError } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, { email: data.email });
+    if (changeError) {
+      console.error("Correction d'adresse refusée", changeError.message);
+      const known = /email_exists|already|registered/i.test(`${changeError.code ?? ""} ${changeError.message}`);
+      return { ok: false as const, error: known ? "Cette adresse e-mail a déjà un compte dans l'équipe." : "L'adresse n'a pas pu être corrigée. Vérifiez son orthographe." };
+    }
+    const { error } = await supabaseAdmin.auth.resetPasswordForEmail(data.email, { redirectTo: `${linkOrigin(getRequestHeader("origin"))}/reset-password` });
+    if (error) {
+      console.error("Envoi après correction refusé", error.message);
+      return { ok: false as const, error: "Adresse corrigée, mais le lien n'est pas parti. Utilisez « Renvoyer le lien » dans quelques minutes." };
+    }
+    return { ok: true as const, email: data.email };
+  });

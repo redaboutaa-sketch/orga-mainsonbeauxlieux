@@ -7,7 +7,7 @@ import { Avatar, FormDialog, PageHeader, Pill } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { approveMemberAccess, inviteMember, resendInvite, setMemberRole } from "@/lib/team.functions";
+import { approveMemberAccess, fixInviteEmail, inviteMember, resendInvite, setMemberRole } from "@/lib/team.functions";
 import { pageHead } from "@/lib/head";
 import { DAYS, MODULES } from "@/lib/labels";
 import { useData } from "@/lib/store";
@@ -44,6 +44,13 @@ function Team() {
     onSuccess: (r) => { if (r.ok) toast.success(`Nouveau lien envoyé à ${r.email}`); else toast.error(r.error); },
     onError: () => toast.error("Le lien n'a pas pu être envoyé. Réessayez."),
   });
+  const fixFn = useServerFn(fixInviteEmail);
+  const fix = useMutation({
+    mutationFn: fixFn,
+    onSuccess: (r) => { if (r.ok) toast.success(`Adresse corrigée, lien envoyé à ${r.email}`); else toast.error(r.error); },
+    onError: () => toast.error("L'adresse n'a pas pu être corrigée. Réessayez."),
+  });
+  const [fixing, setFixing] = useState<Profile | null>(null);
   const [edit, setEdit] = useState<Profile | null>(null);
   const [add, setAdd] = useState(false);
   const [services, setServices] = useState<string[]>([]);
@@ -78,7 +85,8 @@ function Team() {
             {canResendInvite(p) && (
               <>
                 <p className="mt-3 text-xs text-muted-foreground">{p.first_name} doit choisir son mot de passe depuis le lien reçu par e-mail. Le bouton de validation apparaîtra ici ensuite.</p>
-                <Button className="mt-2" size="sm" disabled={resend.isPending} onClick={() => resend.mutate({ data: { user_id: p.id } })}>Renvoyer le lien à {p.first_name}</Button>
+                <Button className="mt-2 mr-2" size="sm" disabled={resend.isPending} onClick={() => resend.mutate({ data: { user_id: p.id } })}>Renvoyer le lien à {p.first_name}</Button>
+                <Button className="mt-2" size="sm" variant="outline" disabled={fix.isPending} onClick={() => setFixing(p)}>Corriger l’adresse e-mail de {p.first_name}</Button>
               </>
             )}
             {p.id !== me.id && p.access_approved && (
@@ -153,6 +161,21 @@ function Team() {
           </fieldset>
         )}
       </FormDialog>
+      <FormDialog
+        open={!!fixing}
+        onOpenChange={(o) => !o && setFixing(null)}
+        title={`Corriger l’adresse e-mail de ${fixing?.first_name ?? ""}`}
+        description="La nouvelle adresse remplace l’ancienne et un lien pour choisir le mot de passe y est envoyé aussitôt."
+        submitLabel="Corriger et envoyer le lien"
+        fields={[{ name: "email", label: "Nouvelle adresse e-mail", type: "email", required: true, wide: true }]}
+        onSubmit={(v) => {
+          const email = v("email").trim();
+          if (!fixing) return;
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast.error("L'adresse e-mail n'est pas valide."); return false; }
+          fix.mutate({ data: { user_id: fixing.id, email } });
+          return;
+        }}
+      />
       <FormDialog
         open={add}
         onOpenChange={setAdd}
