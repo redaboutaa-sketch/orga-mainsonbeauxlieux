@@ -16,6 +16,7 @@
 - [x] Messagerie entre services (une discussion par service + toute l'équipe, vue d'ensemble pour la direction)
 
 ## À faire
+- [ ] Boîtes Gmail personnelles : lire et répondre dans l'outil, sans accès aux e-mails des autres même pour la direction — attend la configuration et la liaison de l'application OAuth Google ; carte de connexion non finalisée le 21/12
 - [ ] Onglet pour Albane (missions pour les collaborateurs) — attend la réponse à la question posée le 21/12
 - [ ] Messagerie : contrôler la vue d'ensemble avec un compte direction ; ajuster qui lit quoi selon la réponse à la question posée le 21/12
 - [ ] Confirmer l'ouverture du lien d'invitation reçu par e-mail et l'enregistrement du mot de passe avec une vraie boîte mail — le reste du parcours (demande, blocage des données, validation dans Équipe, accès) a été vérifié avec un compte d'essai le 19/12
