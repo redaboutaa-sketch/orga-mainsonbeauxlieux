@@ -35,7 +35,7 @@ function AuthPage() {
       else await navigate({ to: "/tableau-de-bord", replace: true });
     } else {
       const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/reset-password` });
-      if (err) setError("L'envoi a échoué. Réessayez dans quelques minutes.");
+      if (err) setError(/rate|429/i.test(`${err.code ?? ""} ${err.status ?? ""} ${err.message}`) ? "Trop d'e-mails envoyés en peu de temps. Réessayez dans une heure." : "L'envoi a échoué. Réessayez dans quelques minutes.");
       else setSent(true);
     }
     setBusy(false);

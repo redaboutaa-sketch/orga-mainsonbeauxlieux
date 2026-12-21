@@ -19,6 +19,7 @@ export function PendingAccess({ requested, refresh }: { requested: boolean; refr
           const { data, error: userError } = await supabase.auth.getUser();
           if (userError || !data.user) throw new Error();
           const { error: sendError } = await supabase.auth.resetPasswordForEmail(data.user.email ?? "", { redirectTo: `${window.location.origin}/reset-password` });
+          if (sendError && /rate|429/i.test(`${sendError.code ?? ""} ${sendError.status ?? ""} ${sendError.message}`)) { setError("Trop d’e-mails envoyés en peu de temps. Réessayez dans une heure."); return; }
           if (sendError) throw new Error();
           setError("Un lien pour choisir votre mot de passe vous a été envoyé. Vérifiez également les courriers indésirables.");
         } catch { setError("Le lien n’a pas pu être envoyé. Réessayez."); } finally { setBusy(false); }
