@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AuthCard } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { linkOrigin } from "@/lib/app-url";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/auth")({
@@ -34,7 +35,7 @@ function AuthPage() {
       if (err) setError("Adresse e-mail ou mot de passe incorrect.");
       else await navigate({ to: "/tableau-de-bord", replace: true });
     } else {
-      const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/reset-password` });
+      const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${linkOrigin(window.location.origin)}/reset-password` });
       if (err) setError(/rate|429/i.test(`${err.code ?? ""} ${err.status ?? ""} ${err.message}`) ? "Trop d'e-mails envoyés en peu de temps. Réessayez dans une heure." : "L'envoi a échoué. Réessayez dans quelques minutes.");
       else setSent(true);
     }

@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { AuthCard } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { linkOrigin } from "@/lib/app-url";
 
 export function PendingAccess({ requested, refresh }: { requested: boolean; refresh: () => void }) {
   const queryClient = useQueryClient();
@@ -18,7 +19,7 @@ export function PendingAccess({ requested, refresh }: { requested: boolean; refr
         try {
           const { data, error: userError } = await supabase.auth.getUser();
           if (userError || !data.user) throw new Error();
-          const { error: sendError } = await supabase.auth.resetPasswordForEmail(data.user.email ?? "", { redirectTo: `${window.location.origin}/reset-password` });
+          const { error: sendError } = await supabase.auth.resetPasswordForEmail(data.user.email ?? "", { redirectTo: `${linkOrigin(window.location.origin)}/reset-password` });
           if (sendError && /rate|429/i.test(`${sendError.code ?? ""} ${sendError.status ?? ""} ${sendError.message}`)) { setError("Trop d’e-mails envoyés en peu de temps. Réessayez dans une heure."); return; }
           if (sendError) throw new Error();
           setError("Un lien pour choisir votre mot de passe vous a été envoyé. Vérifiez également les courriers indésirables.");

@@ -39,3 +39,4 @@ use the editor.
 - **Pièces jointes** : fichiers dans un espace de stockage privé, rattachés par la table `attachments` et lus par liens signés temporaires (`upload`/`removeFile` du store). Pourquoi : jamais d'adresse publique pour un document interne.
 - **Accès par activité** : `profiles.modules` + fonction `can_use()` dans des règles restrictives de la base ; le menu (`menuFor`) ne fait que refléter ces droits.
 - **Confirmations** : passer le message à `insert/update/remove` du store, qui ne l'affiche qu'après succès de l'enregistrement.
+- **Liens envoyés par e-mail** (invitation, mot de passe) : toujours construits avec `linkOrigin()` de `src/lib/app-url.ts`. Pourquoi : un lien vers un aperçu est refusé aux personnes extérieures au projet et consomme l'invitation.

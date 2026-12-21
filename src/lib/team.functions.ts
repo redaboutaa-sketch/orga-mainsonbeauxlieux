@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { linkOrigin } from "./app-url";
 
 const invite = z.object({
   email: z.string().trim().email().max(255),
@@ -19,11 +20,11 @@ export const inviteMember = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("is_admin");
     if (!isAdmin) return { ok: false as const, error: "Réservé aux administrateurs." };
-    const origin = getRequestHeader("origin");
+    const origin = linkOrigin(getRequestHeader("origin"));
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: created, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
       data: { first_name: data.first_name },
-      ...(origin ? { redirectTo: `${origin}/reset-password` } : {}),
+      redirectTo: `${origin}/reset-password`,
     });
     if (error || !created.user) {
       console.error("Invitation refusée", error?.message);
@@ -67,4 +68,26 @@ export const approveMemberAccess = createServerFn({ method: "POST" })
     const { error } = await context.supabase.rpc("approve_member_access", { _user: data.user_id });
     if (error) return { ok: false as const, error: "La demande n’a pas pu être validée. Vérifiez qu’elle est toujours en attente." };
     return { ok: true as const };
+  });
+
+/** Renvoie un lien de création de mot de passe à une personne invitée qui n'a pas terminé son inscription. */
+export const resendInvite = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ user_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("is_admin");
+    if (!isAdmin) return { ok: false as const, error: "Réservé aux administrateurs." };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profile } = await supabaseAdmin.from("profiles").select("active, access_approved, access_requested_at").eq("id", data.user_id).single();
+    if (!profile || !profile.active || profile.access_approved || profile.access_requested_at) return { ok: false as const, error: "Cette personne a déjà terminé son inscription." };
+    const { data: found } = await supabaseAdmin.auth.admin.getUserById(data.user_id);
+    const email = found.user?.email;
+    if (!email) return { ok: false as const, error: "Adresse e-mail introuvable pour ce compte." };
+    const { error } = await supabaseAdmin.auth.resetPasswordForEmail(email, { redirectTo: `${linkOrigin(getRequestHeader("origin"))}/reset-password` });
+    if (error) {
+      console.error("Renvoi d'invitation refusé", error.message);
+      const limited = /rate|429/i.test(`${error.code ?? ""} ${error.status ?? ""} ${error.message}`);
+      return { ok: false as const, error: limited ? "Trop d'e-mails envoyés en peu de temps. Réessayez dans une heure." : "Le lien n'a pas pu être envoyé. Réessayez dans quelques minutes." };
+    }
+    return { ok: true as const, email };
   });

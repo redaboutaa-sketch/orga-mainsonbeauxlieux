@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { canApproveAccess, memberAccessLabel } from "@/lib/member-access";
+import { canApproveAccess, canResendInvite, memberAccessLabel } from "@/lib/member-access";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Pencil, UserPlus } from "lucide-react";
@@ -7,7 +7,7 @@ import { Avatar, FormDialog, PageHeader, Pill } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { approveMemberAccess, inviteMember, setMemberRole } from "@/lib/team.functions";
+import { approveMemberAccess, inviteMember, resendInvite, setMemberRole } from "@/lib/team.functions";
 import { pageHead } from "@/lib/head";
 import { DAYS, MODULES } from "@/lib/labels";
 import { useData } from "@/lib/store";
@@ -38,6 +38,12 @@ function Team() {
     onSuccess: (r) => { if (r.ok) toast.success("Accès validé"); else toast.error(r.error); reload(); },
     onError: () => toast.error("La validation a échoué. Réessayez."),
   });
+  const resendFn = useServerFn(resendInvite);
+  const resend = useMutation({
+    mutationFn: resendFn,
+    onSuccess: (r) => { if (r.ok) toast.success(`Nouveau lien envoyé à ${r.email}`); else toast.error(r.error); },
+    onError: () => toast.error("Le lien n'a pas pu être envoyé. Réessayez."),
+  });
   const [edit, setEdit] = useState<Profile | null>(null);
   const [add, setAdd] = useState(false);
   const [services, setServices] = useState<string[]>([]);
@@ -48,7 +54,7 @@ function Team() {
       <PageHeader title="Équipe" subtitle={`${db.profiles.filter((p) => p.active && p.access_approved).length} comptes actifs`}>
         <Button onClick={() => setAdd(true)}><UserPlus /> Ajouter un collaborateur</Button>
       </PageHeader>
-      <p className="mb-4 text-sm text-muted-foreground">Invitez un collaborateur avec son adresse e-mail. Après création de son mot de passe, validez sa demande ci-dessous pour ouvrir son accès.</p>
+      <p className="mb-4 text-sm text-muted-foreground">Invitez un collaborateur avec son adresse e-mail. Le bouton « Valider l’accès » apparaît sur sa fiche dès qu’il a choisi son mot de passe depuis le lien reçu.</p>
       <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {db.profiles.map((p) => (
           <li key={p.id} className="panel p-4">
@@ -69,6 +75,12 @@ function Team() {
               {p.schedule || "Horaires à définir"} · {p.weekly_hours} h par semaine · {p.work_days.map((d) => DAYS[d - 1]?.slice(0, 3)).join(", ")}
             </p>
             {canApproveAccess(me, p) && <Button className="mt-3" size="sm" disabled={approval.isPending} onClick={() => approval.mutate({ data: { user_id: p.id } })}>Valider l’accès de {p.first_name}</Button>}
+            {canResendInvite(p) && (
+              <>
+                <p className="mt-3 text-xs text-muted-foreground">{p.first_name} doit choisir son mot de passe depuis le lien reçu par e-mail. Le bouton de validation apparaîtra ici ensuite.</p>
+                <Button className="mt-2" size="sm" disabled={resend.isPending} onClick={() => resend.mutate({ data: { user_id: p.id } })}>Renvoyer le lien à {p.first_name}</Button>
+              </>
+            )}
             {p.id !== me.id && p.access_approved && (
               <Button
                 size="sm"
