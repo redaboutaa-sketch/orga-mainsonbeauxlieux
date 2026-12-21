@@ -33,6 +33,8 @@ export const inviteMember = createServerFn({ method: "POST" })
         ? "Cette adresse e-mail a déjà un compte dans l'équipe."
         : /rate_limit|rate limit|\b429\b/i.test(code)
           ? "Trop d'e-mails envoyés en peu de temps : l'invitation n'est pas partie. Réessayez dans une heure."
+          : /could not be delivered|suppress|bounce/i.test(code)
+            ? "Cette adresse e-mail n'existe pas ou refuse les messages. Vérifiez son orthographe."
           : /email_address_invalid|email_address_not_authorized|validation_failed|invalid/i.test(code)
             ? "Cette adresse e-mail est refusée. Vérifiez son orthographe."
             : "L'invitation n'a pas pu être envoyée. Réessayez dans quelques minutes.";
@@ -87,6 +89,7 @@ export const resendInvite = createServerFn({ method: "POST" })
     if (error) {
       console.error("Renvoi d'invitation refusé", error.message);
       const limited = /rate|429/i.test(`${error.code ?? ""} ${error.status ?? ""} ${error.message}`);
+      if (/could not be delivered|suppress|bounce/i.test(error.message)) return { ok: false as const, error: `L'adresse ${email} n'existe pas ou refuse les messages : le premier e-mail est revenu. Vérifiez son orthographe.` };
       return { ok: false as const, error: limited ? "Trop d'e-mails envoyés en peu de temps. Réessayez dans une heure." : "Le lien n'a pas pu être envoyé. Réessayez dans quelques minutes." };
     }
     return { ok: true as const, email };
