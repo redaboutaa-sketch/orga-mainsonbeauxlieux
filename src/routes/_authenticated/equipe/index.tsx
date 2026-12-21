@@ -151,14 +151,17 @@ function Team() {
         initial={{ weekly_hours: "35", work_days: "1,2,3,4,5", role: "collaborateur" }}
         onSubmit={(v) => {
           const email = v("email").trim();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast.error("L'adresse e-mail n'est pas valide."); return false; }
+          if (Number(v("weekly_hours")) > 60) { toast.error("Les heures par semaine ne peuvent pas dépasser 60."); return false; }
           void invite({ data: { email, first_name: v("first_name").trim(), job_title: v("job_title").trim(), schedule: v("schedule").trim(), weekly_hours: Number(v("weekly_hours")) || 0, work_days: parseDays(v("work_days")), role: v("role") === "admin" ? "admin" : "collaborateur" } }).then(
             (r) => {
               if (r.ok) toast.success(`Invitation envoyée à ${email}`);
               else toast.error(r.error);
               reload();
             },
-            () => toast.error("L'invitation n'a pas pu être envoyée."),
+            () => toast.error("L'invitation n'a pas pu être envoyée : votre session a peut-être expiré. Déconnectez-vous, reconnectez-vous, puis réessayez."),
           );
+          return;
         }}
       />
     </>

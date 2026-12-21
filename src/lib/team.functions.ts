@@ -27,8 +27,15 @@ export const inviteMember = createServerFn({ method: "POST" })
     });
     if (error || !created.user) {
       console.error("Invitation refusée", error?.message);
-      const known = /already|registered|exists/i.test(error?.message ?? "");
-      return { ok: false as const, error: known ? "Cette adresse e-mail a déjà un compte." : "L'invitation n'a pas pu être envoyée. Réessayez dans quelques minutes." };
+      const code = `${error?.code ?? ""} ${error?.status ?? ""} ${error?.message ?? ""}`;
+      const message = /email_exists|already|registered/i.test(code)
+        ? "Cette adresse e-mail a déjà un compte dans l'équipe."
+        : /rate_limit|rate limit|\b429\b/i.test(code)
+          ? "Trop d'e-mails envoyés en peu de temps : l'invitation n'est pas partie. Réessayez dans une heure."
+          : /email_address_invalid|email_address_not_authorized|validation_failed|invalid/i.test(code)
+            ? "Cette adresse e-mail est refusée. Vérifiez son orthographe."
+            : "L'invitation n'a pas pu être envoyée. Réessayez dans quelques minutes.";
+      return { ok: false as const, error: message };
     }
     const id = created.user.id;
     await supabaseAdmin
