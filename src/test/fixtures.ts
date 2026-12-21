@@ -165,6 +165,7 @@ export function buildSeed(): Db {
     absences: [{ id: "a-1", user_id: "lily", start_date: d(2), end_date: d(2), reason: "Congé" }],
     mission_templates: [],
     attachments: [],
+    messages: [],
     settings: [{ id: "main", budget_monthly: 1500, reminder_hours: 24, due_soon_days: 2 }],
   };
 }

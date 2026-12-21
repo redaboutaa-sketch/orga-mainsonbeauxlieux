@@ -20,6 +20,7 @@ import { Route as AuthenticatedComptesRendusRouteImport } from './routes/_authen
 import { Route as AuthenticatedCoworkingRouteImport } from './routes/_authenticated/coworking'
 import { Route as AuthenticatedFormationsRouteImport } from './routes/_authenticated/formations'
 import { Route as AuthenticatedMaterielRouteImport } from './routes/_authenticated/materiel'
+import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
 import { Route as AuthenticatedMissionsRouteImport } from './routes/_authenticated/missions'
 import { Route as AuthenticatedModelesRouteImport } from './routes/_authenticated/modeles'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
@@ -87,6 +88,11 @@ const AuthenticatedFormationsRoute = AuthenticatedFormationsRouteImport.update({
 const AuthenticatedMaterielRoute = AuthenticatedMaterielRouteImport.update({
   id: '/materiel',
   path: '/materiel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMessagesRoute = AuthenticatedMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMissionsRoute = AuthenticatedMissionsRouteImport.update({
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/coworking': typeof AuthenticatedCoworkingRoute
   '/formations': typeof AuthenticatedFormationsRoute
   '/materiel': typeof AuthenticatedMaterielRoute
+  '/messages': typeof AuthenticatedMessagesRoute
   '/missions': typeof AuthenticatedMissionsRoute
   '/modeles': typeof AuthenticatedModelesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/coworking': typeof AuthenticatedCoworkingRoute
   '/formations': typeof AuthenticatedFormationsRoute
   '/materiel': typeof AuthenticatedMaterielRoute
+  '/messages': typeof AuthenticatedMessagesRoute
   '/missions': typeof AuthenticatedMissionsRoute
   '/modeles': typeof AuthenticatedModelesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -216,6 +224,7 @@ export interface FileRoutesById {
   '/_authenticated/coworking': typeof AuthenticatedCoworkingRoute
   '/_authenticated/formations': typeof AuthenticatedFormationsRoute
   '/_authenticated/materiel': typeof AuthenticatedMaterielRoute
+  '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/missions': typeof AuthenticatedMissionsRoute
   '/_authenticated/modeles': typeof AuthenticatedModelesRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/coworking'
     | '/formations'
     | '/materiel'
+    | '/messages'
     | '/missions'
     | '/modeles'
     | '/notifications'
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/coworking'
     | '/formations'
     | '/materiel'
+    | '/messages'
     | '/missions'
     | '/modeles'
     | '/notifications'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/_authenticated/coworking'
     | '/_authenticated/formations'
     | '/_authenticated/materiel'
+    | '/_authenticated/messages'
     | '/_authenticated/missions'
     | '/_authenticated/modeles'
     | '/_authenticated/notifications'
@@ -392,6 +404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMaterielRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/messages': {
+      id: '/_authenticated/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof AuthenticatedMessagesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/missions': {
       id: '/_authenticated/missions'
       path: '/missions'
@@ -487,6 +506,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCoworkingRoute: typeof AuthenticatedCoworkingRoute
   AuthenticatedFormationsRoute: typeof AuthenticatedFormationsRoute
   AuthenticatedMaterielRoute: typeof AuthenticatedMaterielRoute
+  AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
   AuthenticatedMissionsRoute: typeof AuthenticatedMissionsRoute
   AuthenticatedModelesRoute: typeof AuthenticatedModelesRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
@@ -508,6 +528,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCoworkingRoute: AuthenticatedCoworkingRoute,
   AuthenticatedFormationsRoute: AuthenticatedFormationsRoute,
   AuthenticatedMaterielRoute: AuthenticatedMaterielRoute,
+  AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
   AuthenticatedMissionsRoute: AuthenticatedMissionsRoute,
   AuthenticatedModelesRoute: AuthenticatedModelesRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,

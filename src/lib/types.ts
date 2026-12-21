@@ -295,6 +295,14 @@ export interface Attachment {
   uploaded_by: string;
   at: string;
 }
+/** Message d'une discussion : `pole_id` vide = toute l'équipe. */
+export interface Message {
+  id: string;
+  author_id: string;
+  pole_id: string | null;
+  body: string;
+  at: string;
+}
 export interface Db {
   profiles: Profile[];
   poles: Pole[];
@@ -315,6 +323,7 @@ export interface Db {
   settings: Settings[];
   mission_templates: MissionTemplate[];
   attachments: Attachment[];
+  messages: Message[];
 }
 export type TableName = keyof Db;
 export type Row<T extends TableName> = Db[T][number];

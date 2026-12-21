@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetSummary, decisionBlocker, validationRecipients, isLate, nextDates, objectiveDone, submitBlocker, requestStage, missionStats, REQUEST_STAGES } from "@/lib/rules";
+import { budgetSummary, decisionBlocker, validationRecipients, isLate, nextDates, objectiveDone, submitBlocker, requestStage, missionStats, REQUEST_STAGES, canRemoveMessage, channelsFor } from "@/lib/rules";
 import { buildSeed } from "./fixtures";
 import type { Mission, Profile } from "@/lib/types";
 
@@ -135,5 +135,18 @@ describe("suivi d'une demande de matériel", () => {
   it("une commande annulée ne fait pas avancer la demande, un refus l'arrête", () => {
     expect(label(requestStage(r("acceptee"), o("annulee")).step)).toBe("Acceptée");
     expect(requestStage(r("refusee"), []).refused).toBe(true);
+  });
+});
+
+describe("messagerie entre services", () => {
+  const author = { id: "a", is_admin: false };
+  it("un message se retire par son auteur ou par la direction, pas par un autre collaborateur", () => {
+    expect(canRemoveMessage({ author_id: "a" }, author)).toBe(true);
+    expect(canRemoveMessage({ author_id: "a" }, { id: "b", is_admin: true })).toBe(true);
+    expect(canRemoveMessage({ author_id: "a" }, { id: "b", is_admin: false })).toBe(false);
+  });
+  it("toute l'équipe d'abord, puis les services de la personne, puis les autres", () => {
+    const poles = [{ id: "p1", name: "Formation" }, { id: "p2", name: "Communication" }];
+    expect(channelsFor(poles, { pole_ids: ["p2"] }).map((c) => c.name)).toEqual(["Toute l'équipe", "Communication", "Formation"]);
   });
 });

@@ -21,6 +21,8 @@ import type {
   Period,
   Profile,
   RequestItem,
+  Message,
+  Pole,
 } from "./types";
 
 export const iso = (d: Date) => format(d, "yyyy-MM-dd");
@@ -232,4 +234,14 @@ export function elapsed(from: string | null, now = Date.now()): string {
   if (!from) return "—";
   const min = Math.max(0, Math.round((now - new Date(from).getTime()) / 60000));
   return min < 60 ? `${min} min` : min < 48 * 60 ? `${Math.floor(min / 60)} h` : `${Math.floor(min / 1440)} j`;
+}
+
+/** Un message se retire par son auteur ou par la direction ; il ne se modifie jamais. */
+export function canRemoveMessage(m: Pick<Message, "author_id">, user: Pick<Profile, "id" | "is_admin">): boolean {
+  return user.is_admin || m.author_id === user.id;
+}
+/** Discussions dans l'ordre d'affichage : toute l'équipe, puis les services de la personne, puis les autres. */
+export function channelsFor(poles: Pick<Pole, "id" | "name">[], user: Pick<Profile, "pole_ids">): { id: string | null; name: string; mine: boolean }[] {
+  const rows = poles.map((p) => ({ id: p.id as string | null, name: p.name, mine: user.pole_ids.includes(p.id) }));
+  return [{ id: null, name: "Toute l'équipe", mine: true }, ...rows.filter((r) => r.mine), ...rows.filter((r) => !r.mine)];
 }

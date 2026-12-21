@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import {
   BarChart3, Bell, Boxes, Briefcase, Building2, CalendarDays, CheckCircle2, ChevronDown, FileText, GraduationCap, Home, LayoutDashboard,
-  Layers, ListChecks, Megaphone, Menu, Package, Settings, ShoppingCart, Target, Users, type LucideIcon,
+  Layers, ListChecks, Megaphone, Menu, MessagesSquare, Package, Settings, ShoppingCart, Target, Users, type LucideIcon,
 } from "lucide-react";
 import logo from "@/assets/logo-officiel.png";
 import mono from "@/assets/monogramme-officiel.png";
@@ -28,6 +28,7 @@ export const NAV = [
   { to: "/materiel", label: "Demandes de matériel", icon: Package },
   { to: "/commandes", label: "Commandes et stocks", icon: ShoppingCart },
   { to: "/comptes-rendus", label: "Comptes rendus", icon: FileText },
+  { to: "/messages", label: "Messagerie", icon: MessagesSquare },
   { to: "/notifications", label: "Notifications", icon: Bell },
   { to: "/statistiques", label: "Statistiques", icon: BarChart3 },
   { to: "/parametres", label: "Paramètres", icon: Settings },
@@ -56,6 +57,7 @@ export function menuFor(me: Pick<Profile, "is_admin" | "modules">): Entry[] {
       { to: "/planning", label: "Planning", icon: CalendarDays },
       { to: "/validations", label: "Validations", icon: CheckCircle2 },
       { to: "/objectifs", label: "Objectifs", icon: Target },
+      { to: "/messages", label: "Messagerie", icon: MessagesSquare },
       { label: "Activités", icon: Layers, children: ACTIVITIES },
       { label: "Achats et stocks", icon: ShoppingCart, children: [
         { to: "/materiel", label: "Demandes de matériel", icon: Package },
@@ -72,6 +74,7 @@ export function menuFor(me: Pick<Profile, "is_admin" | "modules">): Entry[] {
     { to: "/objectifs", label: "Mes objectifs", icon: Target },
     { to: "/materiel", label: "Mes demandes", icon: Package },
     { label: "Mes activités", icon: Layers, children: [...ACTIVITIES, { to: "/commandes" as const, label: "Stocks", icon: Boxes, module: "stocks" }].filter(allowed) },
+    { to: "/messages", label: "Messagerie", icon: MessagesSquare },
     { to: "/notifications", label: "Notifications", icon: Bell },
   ];
 }

@@ -28,7 +28,7 @@ interface Result {
 // Les tables sont lues par leur nom : l'accès générique contourne le typage par table du client.
 const api = supabase as unknown as {
   from: (table: string) => {
-    select: (cols: string) => PromiseLike<Result>;
+    select: (cols: string) => PromiseLike<Result> & { order: (col: string, o: { ascending: boolean }) => { limit: (n: number) => PromiseLike<Result> } };
     insert: (row: unknown) => PromiseLike<Result>;
     update: (patch: unknown) => { eq: (col: string, v: string) => PromiseLike<Result> };
     delete: () => { eq: (col: string, v: string) => PromiseLike<Result> };
@@ -39,11 +39,13 @@ const api = supabase as unknown as {
 const TABLES: TableName[] = [
   "profiles", "poles", "missions", "objectives", "prospects", "contents", "material_requests", "orders", "stock_items",
   "stock_moves", "daily_reports", "notifications", "activity_log", "trainings", "bookings", "absences", "settings",
-  "mission_templates", "attachments",
+  "mission_templates", "attachments", "messages",
 ];
+/** Les discussions grandissent sans fin : seuls les messages récents sont chargés. */
+const RECENT_MESSAGES = 500;
 
 async function loadAll(): Promise<Db> {
-  const [roles, ...tables] = await Promise.all([api.from("user_roles").select("user_id, role"), ...TABLES.map((t) => api.from(t).select("*"))]);
+  const [roles, ...tables] = await Promise.all([api.from("user_roles").select("user_id, role"), ...TABLES.map((t) => (t === "messages" ? api.from(t).select("*").order("at", { ascending: false }).limit(RECENT_MESSAGES) : api.from(t).select("*")))]);
   const failed = [roles, ...tables].find((r) => r.error);
   if (failed?.error) throw new Error(failed.error.message);
   const admins = new Set(((roles.data ?? []) as { user_id: string; role: string }[]).filter((r) => r.role === "admin").map((r) => r.user_id));
@@ -109,6 +111,17 @@ export function DataProvider({ userId, fallback, children }: { userId: string; f
       if (timer.current) clearTimeout(timer.current);
     };
   }, [reload]);
+
+  // Les nouveaux messages arrivent sans recharger la page.
+  useEffect(() => {
+    const channel = supabase
+      .channel(`messages-${userId}-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, reloadSoon)
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [userId, reloadSoon]);
 
   const settle = useCallback(
     (p: PromiseLike<Result>, ok?: string, after?: () => void) =>

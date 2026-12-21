@@ -335,6 +335,46 @@ export type Database = {
           },
         ]
       }
+      messages: {
+        Row: {
+          at: string
+          author_id: string
+          body: string
+          id: string
+          pole_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          author_id: string
+          body: string
+          id?: string
+          pole_id?: string | null
+        }
+        Update: {
+          at?: string
+          author_id?: string
+          body?: string
+          id?: string
+          pole_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_pole_id_fkey"
+            columns: ["pole_id"]
+            isOneToOne: false
+            referencedRelation: "poles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mission_templates: {
         Row: {
           checklist: NonNullable<Json>
